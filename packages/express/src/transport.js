@@ -1,32 +1,18 @@
-/**
- * Sends captured schema/usage observations to the DriftWatch ingestion endpoint.
- */
-function createTransport(options = {}) {
-  const { endpoint, apiKey, onError } = options;
-
+function createTransport({ endpoint, apiKey, onError } = {}) {
   async function send(event) {
-    if (!endpoint) {
-      return;
-    }
-
-    const headers = { 'Content-Type': 'application/json' };
-    if (apiKey) {
-      headers['x-api-key'] = apiKey;
-    }
-
+    if (!endpoint) return;
     try {
-      await fetch(endpoint, {
-        method: 'POST',
-        headers,
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-api-key": apiKey || "" },
         body: JSON.stringify(event),
+        signal: AbortSignal.timeout(3000),
       });
+      if (!res.ok) throw new Error(`DriftWatch replied ${res.status}`);
     } catch (error) {
-      if (typeof onError === 'function') {
-        onError(error, event);
-      }
+      if (onError) onError(error);
     }
   }
-
   return { send };
 }
 

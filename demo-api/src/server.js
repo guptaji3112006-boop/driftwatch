@@ -1,11 +1,18 @@
+require("dotenv").config();
 const express = require("express");
+const { driftwatchMiddleware } = require("driftwatch-express");
+const productRoutes = require("./routes/productRoutes");
 
 const app = express();
 
-const productRoutes = require("./routes/productRoutes");
-
 app.use(express.json());
-
+app.use(
+  driftwatchMiddleware({
+    endpoint: process.env.DRIFTWATCH_URL,
+    apiKey: process.env.DRIFTWATCH_API_KEY,
+    onError: (error) => console.error("DriftWatch:", error.message),
+  })
+);
 app.use("/api/products", productRoutes);
 
 const PORT = 4000;
