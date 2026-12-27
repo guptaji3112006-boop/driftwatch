@@ -1,0 +1,12 @@
+{
+  "name": "driftwatch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lightweight API schema drift detection and endpoint usage monitoring for developers",
+  "workspaces": [
+    "client",
+    "server",
+    "demo-api",
+    "packages/*"
+  ]
+}
