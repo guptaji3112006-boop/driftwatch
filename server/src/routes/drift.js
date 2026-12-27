@@ -15,7 +15,6 @@ router.post("/ingest/events", async (req, res) => {
   }
 
   const fingerprint = fingerprintSchema(schema);
-  console.log("Received:", method, path, fingerprint.slice(0, 8));
   const data = { fingerprint, schemaJson: JSON.stringify(schema) };
   const endpoint = await Endpoint.findOne({ method, path });
 
