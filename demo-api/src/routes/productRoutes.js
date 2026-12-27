@@ -11,7 +11,12 @@ const products = [
   {
     id: 2,
     name: "Mobile",
-    price: 299
+    price: 678
+  },{
+    id:3,
+    name: "television",
+    
+    
   }
 ];
 
