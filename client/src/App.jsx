@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import Endpoints from "./Endpoints.jsx";
+import { apiFetch } from "./api.js";
+
 const badge = {
   breaking: "bg-red-100 text-red-800",
   warning: "bg-amber-100 text-amber-800",
@@ -39,7 +41,7 @@ function App() {
 
   useEffect(() => {
     const load = () =>
-      fetch("/api/drift-events")
+      apiFetch("/api/drift-events")
         .then((res) => {
           if (!res.ok) throw new Error("Could not load events");
           return res.json();

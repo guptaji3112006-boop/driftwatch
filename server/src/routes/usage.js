@@ -1,5 +1,6 @@
 const router = require("express").Router();
 const Usage = require("../models/Usage");
+const requireAuth = require("../middleware/auth");
 
 router.post("/ingest/hits", async (req, res) => {
   const key = process.env.DRIFTWATCH_API_KEY;
@@ -15,9 +16,21 @@ router.post("/ingest/hits", async (req, res) => {
   await Usage.updateOne(
     { method, path },
     { $inc: { hits: 1 }, $set: { lastSeen: new Date() } },
-    { upsert: true }
+    { upsert: true },
   );
   res.status(204).end();
+});
+
+router.get("/endpoints", requireAuth, async (req, res) => {
+  const limit = (Number(process.env.UNUSED_AFTER_MINUTES) || 43200) * 60000;
+  const rows = await Usage.find().sort({ lastSeen: 1 }).lean();
+
+  res.json(
+    rows.map((row) => ({
+      ...row,
+      unused: Date.now() - new Date(row.lastSeen) > limit,
+    })),
+  );
 });
 
 router.get("/endpoints", async (req, res) => {
@@ -25,7 +38,12 @@ router.get("/endpoints", async (req, res) => {
   const limit = (Number(process.env.UNUSED_AFTER_MINUTES) || 43200) * 60000;
   const rows = await Usage.find().sort({ lastSeen: 1 }).lean();
 
-  res.json(rows.map((row) => ({ ...row, unused: Date.now() - new Date(row.lastSeen) > limit })));
+  res.json(
+    rows.map((row) => ({
+      ...row,
+      unused: Date.now() - new Date(row.lastSeen) > limit,
+    })),
+  );
 });
 
 module.exports = router;

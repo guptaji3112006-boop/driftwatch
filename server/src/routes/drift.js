@@ -2,6 +2,7 @@ const router = require("express").Router();
 const { learn } = require("schema-engine");
 const Endpoint = require("../models/Endpoint");
 const DriftEvent = require("../models/DriftEvent");
+const requireAuth = require("../middleware/auth");
 
 router.post("/ingest/events", async (req, res) => {
   const key = process.env.DRIFTWATCH_API_KEY;
@@ -10,8 +11,14 @@ router.post("/ingest/events", async (req, res) => {
   }
 
   const { method, path, schema } = req.body || {};
-  if (typeof method !== "string" || typeof path !== "string" || typeof schema?.type !== "string") {
-    return res.status(400).json({ message: "method, path and schema are required" });
+  if (
+    typeof method !== "string" ||
+    typeof path !== "string" ||
+    typeof schema?.type !== "string"
+  ) {
+    return res
+      .status(400)
+      .json({ message: "method, path and schema are required" });
   }
 
   const endpoint = await Endpoint.findOne({ method, path });
@@ -37,6 +44,11 @@ router.post("/ingest/events", async (req, res) => {
 });
 
 router.get("/drift-events", async (req, res) => {
+  res.json(await DriftEvent.find().sort({ createdAt: -1 }).limit(50));
+});
+
+ 
+router.get("/drift-events", requireAuth, async (req, res) => {
   res.json(await DriftEvent.find().sort({ createdAt: -1 }).limit(50));
 });
 
