@@ -1,13 +1,9 @@
 const router = require("express").Router();
 const Usage = require("../models/Usage");
 const requireAuth = require("../middleware/auth");
+const { requireApiKey } = require("../middleware/apiKey");
 
-router.post("/ingest/hits", async (req, res) => {
-  const key = process.env.DRIFTWATCH_API_KEY;
-  if (!key || req.get("x-api-key") !== key) {
-    return res.status(401).json({ message: "Invalid API key" });
-  }
-
+router.post("/ingest/hits", requireApiKey, async (req, res) => {
   const { method, path } = req.body || {};
   if (typeof method !== "string" || typeof path !== "string") {
     return res.status(400).json({ message: "method and path are required" });

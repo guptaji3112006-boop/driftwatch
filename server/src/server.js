@@ -5,6 +5,7 @@ const connectDB = require("./config/db");
 const driftRoutes = require("./routes/drift");
 const usageRoutes = require("./routes/usage");
 const authRoutes = require("./routes/auth");
+const projectRoutes = require("./routes/projects");
 
 if (!process.env.JWT_SECRET) {
   console.error("JWT_SECRET is missing in server/.env");
@@ -19,6 +20,7 @@ app.get("/", (req, res) => res.json({ message: "DriftWatch API running" }));
 app.use("/api/auth", authRoutes);
 app.use("/api", driftRoutes);
 app.use("/api", usageRoutes);
+app.use("/api", projectRoutes);
 
 const PORT = process.env.PORT || 5000;
 

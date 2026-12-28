@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Endpoints from "./Endpoints.jsx";
 import { apiFetch } from "./api.js";
+import Projects from "./Projects.jsx";
 
 const badge = {
   breaking: "bg-red-100 text-red-800",
@@ -149,7 +150,8 @@ function App() {
             Clear
           </button>
         </section>
-
+        
+        <Projects />
         <Endpoints />
 
         <main className="flex flex-col gap-4">

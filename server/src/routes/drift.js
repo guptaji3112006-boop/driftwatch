@@ -3,13 +3,9 @@ const { learn } = require("schema-engine");
 const Endpoint = require("../models/Endpoint");
 const DriftEvent = require("../models/DriftEvent");
 const requireAuth = require("../middleware/auth");
+const { requireApiKey } = require("../middleware/apiKey");
 
-router.post("/ingest/events", async (req, res) => {
-  const key = process.env.DRIFTWATCH_API_KEY;
-  if (!key || req.get("x-api-key") !== key) {
-    return res.status(401).json({ message: "Invalid API key" });
-  }
-
+router.post("/ingest/events", requireApiKey, async (req, res) => {
   const { method, path, schema } = req.body || {};
   if (
     typeof method !== "string" ||
@@ -43,9 +39,6 @@ router.post("/ingest/events", async (req, res) => {
   res.json({ result: "updated", changes: history.changes });
 });
 
- 
-
- 
 router.get("/drift-events", requireAuth, async (req, res) => {
   res.json(await DriftEvent.find().sort({ createdAt: -1 }).limit(50));
 });
