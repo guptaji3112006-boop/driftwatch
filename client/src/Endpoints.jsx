@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { apiFetch } from './api.js'
 
 function Endpoints() {
   const [rows, setRows] = useState([])

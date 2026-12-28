@@ -43,9 +43,7 @@ router.post("/ingest/events", async (req, res) => {
   res.json({ result: "updated", changes: history.changes });
 });
 
-router.get("/drift-events", async (req, res) => {
-  res.json(await DriftEvent.find().sort({ createdAt: -1 }).limit(50));
-});
+ 
 
  
 router.get("/drift-events", requireAuth, async (req, res) => {

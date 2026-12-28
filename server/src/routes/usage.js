@@ -33,17 +33,6 @@ router.get("/endpoints", requireAuth, async (req, res) => {
   );
 });
 
-router.get("/endpoints", async (req, res) => {
-  // 43200 minutes = 30 days
-  const limit = (Number(process.env.UNUSED_AFTER_MINUTES) || 43200) * 60000;
-  const rows = await Usage.find().sort({ lastSeen: 1 }).lean();
-
-  res.json(
-    rows.map((row) => ({
-      ...row,
-      unused: Date.now() - new Date(row.lastSeen) > limit,
-    })),
-  );
-});
+ 
 
 module.exports = router;
