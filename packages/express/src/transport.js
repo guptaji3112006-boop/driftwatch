@@ -1,11 +1,11 @@
 function createTransport({ endpoint, apiKey, onError } = {}) {
-  async function send(event) {
-    if (!endpoint) return;
+  async function send(data, url = endpoint) {
+    if (!url) return;
     try {
-      const res = await fetch(endpoint, {
+      const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-api-key": apiKey || "" },
-        body: JSON.stringify(event),
+        body: JSON.stringify(data),
         signal: AbortSignal.timeout(3000),
       });
       if (!res.ok) throw new Error(`DriftWatch replied ${res.status}`);
