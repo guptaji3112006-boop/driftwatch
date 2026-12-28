@@ -150,6 +150,8 @@ function App() {
           </button>
         </section>
 
+        <Endpoints />
+
         <main className="flex flex-col gap-4">
           {error && (
             <p className="rounded-lg bg-red-100 p-3 text-sm text-red-800">
@@ -204,7 +206,6 @@ function App() {
             </div>
           )}
         </main>
-        <Endpoints />
       </div>
     </div>
   );
