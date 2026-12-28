@@ -4,20 +4,19 @@ const router = express.Router();
 
 const products = [
   {
-    id: 1,
+    id: "1",
     name: "Laptop",
-    price: 499
+    price: 499,
   },
   {
     id: 2,
     name: "Mobile",
-    price: 678
-  },{
-    id:3,
+    price: 678,
+  },
+  {
+    id: 3,
     name: "television",
-    
-    
-  }
+  },
 ];
 
 router.get("/", (req, res) => {
@@ -25,13 +24,11 @@ router.get("/", (req, res) => {
 });
 
 router.get("/:id", (req, res) => {
-  const product = products.find(
-    (p) => p.id === Number(req.params.id)
-  );
+  const product = products.find((p) => p.id === Number(req.params.id));
 
   if (!product) {
     return res.status(404).json({
-      message: "Product not found"
+      message: "Product not found",
     });
   }
 

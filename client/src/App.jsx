@@ -14,6 +14,7 @@ function describe(c) {
   if (c.kind === 'type_changed') return `type changed: ${c.before} → ${c.after}`
   if (c.kind === 'field_removed') return 'field was removed'
   if (c.kind === 'field_added') return 'new field was added'
+  if (c.kind === 'became_nullable') return 'became nullable'
   return c.kind
 }
 

@@ -1,5 +1,5 @@
 const router = require("express").Router();
-const { compareSchemas, classifyChanges, fingerprintSchema } = require("schema-engine");
+const { learn } = require("schema-engine");
 const Endpoint = require("../models/Endpoint");
 const DriftEvent = require("../models/DriftEvent");
 
@@ -14,24 +14,26 @@ router.post("/ingest/events", async (req, res) => {
     return res.status(400).json({ message: "method, path and schema are required" });
   }
 
-  const fingerprint = fingerprintSchema(schema);
-  const data = { fingerprint, schemaJson: JSON.stringify(schema) };
   const endpoint = await Endpoint.findOne({ method, path });
 
   if (!endpoint) {
-    await Endpoint.create({ method, path, ...data });
+    await Endpoint.create({ method, path, schemaJson: JSON.stringify(schema) });
     return res.status(201).json({ result: "baseline saved" });
   }
 
-  if (endpoint.fingerprint === fingerprint) {
+  const history = learn(JSON.parse(endpoint.schemaJson), schema);
+  const schemaJson = JSON.stringify(history.schema);
+
+  if (schemaJson === endpoint.schemaJson) {
     return res.json({ result: "no change" });
   }
 
-  const changes = classifyChanges(compareSchemas(JSON.parse(endpoint.schemaJson), schema));
-  if (changes.length) await DriftEvent.create({ method, path, changes });
-  Object.assign(endpoint, data);
+  if (history.changes.length) {
+    await DriftEvent.create({ method, path, changes: history.changes });
+  }
+  endpoint.schemaJson = schemaJson;
   await endpoint.save();
-  res.json({ result: "updated", changes });
+  res.json({ result: "updated", changes: history.changes });
 });
 
 router.get("/drift-events", async (req, res) => {
