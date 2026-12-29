@@ -12,7 +12,12 @@ const products = [
     id: 2,
     name: "Mobile",
     price: 789,
-  },
+  },{
+    college:"bpit",
+    year:"234",
+    name:"ratnesh",
+    age:"75",
+  }
 ];
 
 router.get("/", (req, res) => {
