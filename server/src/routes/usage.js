@@ -10,11 +10,18 @@ router.post("/ingest/hits", requireApiKey, async (req, res) => {
     return res.status(400).json({ message: "method and path are required" });
   }
 
-  await Usage.updateOne(
-    { projectId: req.projectId, method, path },
-    { $inc: { hits: 1 }, $set: { lastSeen: new Date() } },
-    { upsert: true },
-  );
+  const save = () =>
+    Usage.updateOne(
+      { projectId: req.projectId, method, path },
+      { $inc: { hits: 1 }, $set: { lastSeen: new Date() } },
+      { upsert: true }
+    );
+
+  // Two first calls can collide; the retry finds the record and updates it
+  await save().catch((error) => {
+    if (error.code !== 11000) throw error;
+    return save();
+  });
   res.status(204).end();
 });
 

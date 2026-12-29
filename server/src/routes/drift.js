@@ -1,7 +1,6 @@
 const router = require("express").Router();
-const { learn } = require("schema-engine");
-const Endpoint = require("../models/Endpoint");
 const DriftEvent = require("../models/DriftEvent");
+const recordSchema = require("../services/recordSchema");
 const requireAuth = require("../middleware/auth");
 const { requireApiKey } = require("../middleware/apiKey");
 const requireOwnProject = require("../middleware/ownProject");
@@ -18,31 +17,8 @@ router.post("/ingest/events", requireApiKey, async (req, res) => {
       .json({ message: "method, path and schema are required" });
   }
 
-  const endpoint = await Endpoint.findOne({ projectId: req.projectId, method, path });
-
-  if (!endpoint) {
-    await Endpoint.create({ projectId: req.projectId, method, path, schemaJson: JSON.stringify(schema) });
-    return res.status(201).json({ result: "baseline saved" });
-  }
-
-  const history = learn(JSON.parse(endpoint.schemaJson), schema);
-  const schemaJson = JSON.stringify(history.schema);
-
-  if (schemaJson === endpoint.schemaJson) {
-    return res.json({ result: "no change" });
-  }
-
-  if (history.changes.length) {
-    await DriftEvent.create({
-      projectId: req.projectId,
-      method,
-      path,
-      changes: history.changes,
-    });
-  }
-  endpoint.schemaJson = schemaJson;
-  await endpoint.save();
-  res.json({ result: "updated", changes: history.changes });
+  const outcome = await recordSchema({ projectId: req.projectId, method, path, schema });
+  res.status(outcome.result === "baseline saved" ? 201 : 200).json(outcome);
 });
 
 router.get("/drift-events", requireAuth, requireOwnProject, async (req, res) => {
