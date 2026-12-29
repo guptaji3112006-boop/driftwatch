@@ -1,5 +1,7 @@
 require("dotenv").config();
+const path = require("path");
 const express = require("express");
+app.set("trust proxy", 1); // needed for the login limit on Render
 const cors = require("cors");
 const connectDB = require("./config/db");
 const driftRoutes = require("./routes/drift");
@@ -17,7 +19,7 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: "200kb" }));
 
-app.get("/", (req, res) => res.json({ message: "DriftWatch API running" }));
+app.use(express.static(path.join(__dirname, "../../client/dist")));
 app.use("/api/auth", authLimit, authRoutes);
 app.use("/api", driftRoutes);
 app.use("/api", usageRoutes);
