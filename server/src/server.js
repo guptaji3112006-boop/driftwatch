@@ -1,7 +1,7 @@
 require("dotenv").config();
 const path = require("path");
 const express = require("express");
-app.set("trust proxy", 1); // needed for the login limit on Render
+
 const cors = require("cors");
 const connectDB = require("./config/db");
 const driftRoutes = require("./routes/drift");
@@ -16,6 +16,7 @@ if (!process.env.JWT_SECRET) {
 }
 
 const app = express();
+app.set("trust proxy", 1); // needed for the login limit on Render
 app.use(cors());
 app.use(express.json({ limit: "200kb" }));
 
