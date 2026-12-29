@@ -10,7 +10,8 @@ Real-time API drift and unused endpoint monitor for Express apps.
 - Tracks calls per route and marks idle routes as unused
 - Register and login, with hashed passwords and JWT
 - Projects with their own API keys and private data
-- Limits repeated failed login attempts
+- Limits failed logins, new accounts and incoming events
+- Replace a leaked API key from the dashboard
 
 ## Screenshots
 
@@ -93,7 +94,9 @@ npm test -w server
 
 ## Current limitations
 
-- One API key per project, with no rotation or revocation
+- One API key per project
+- Each project accepts 600 ingestion requests a minute (each monitored call sends up to 2); extra data is dropped
+- Rate limits are kept in memory, so they reset on restart
 - No password reset or team roles
 - No separate environments or schema versions
 - Real IDs in mounted paths are recognised only if they look like numbers, UUIDs or MongoDB IDs; use the `normalizePath` option for others

@@ -41,6 +41,20 @@ function Projects({ selected, onSelect }) {
     }
   }
 
+  async function replaceKey() {
+    if (!window.confirm('Replace this key? Apps using the old key will stop sending data.')) return
+    setError('')
+    setApiKey('')
+    try {
+      const res = await apiFetch(`/api/projects/${selected}/rotate-key`, { method: 'POST' })
+      const data = await res.json()
+      if (!res.ok) return setError(data.message)
+      setApiKey(data.apiKey)
+    } catch {
+      setError('Cannot reach the server')
+    }
+  }
+
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <h2 className="mb-3 font-semibold">Projects</h2>
@@ -68,12 +82,16 @@ function Projects({ selected, onSelect }) {
         </div>
       )}
       {projects.length > 0 && (
-        <label className="mt-3 flex items-center gap-2 text-sm">
-          Showing project
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          <label htmlFor="project">Showing project</label>
           <select
+            id="project"
             className="rounded-lg border border-slate-300 px-3 py-2"
             value={selected}
-            onChange={(e) => onSelect(e.target.value)}
+            onChange={(e) => {
+              setApiKey('')
+              onSelect(e.target.value)
+            }}
           >
             {projects.map((p) => (
               <option key={p._id} value={p._id}>
@@ -81,7 +99,10 @@ function Projects({ selected, onSelect }) {
               </option>
             ))}
           </select>
-        </label>
+          <button type="button" onClick={replaceKey} className="rounded-lg border border-slate-300 px-3 py-2">
+            Replace API key
+          </button>
+        </div>
       )}
     </section>
   );

@@ -2,6 +2,7 @@ const router = require("express").Router();
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const { registerLimit } = require("../middleware/limits");
 
 function readInput(body) {
   const { email, password } = body || {};
@@ -12,7 +13,7 @@ function readInput(body) {
 const tokenFor = (user) =>
   jwt.sign({ userId: String(user._id) }, process.env.JWT_SECRET, { expiresIn: "1d" });
 
-router.post("/register", async (req, res) => {
+router.post("/register", registerLimit, async (req, res) => {
   const input = readInput(req.body);
   if (!input || !/^\S+@\S+\.\S+$/.test(input.email)) {
     return res.status(400).json({ message: "Enter a valid email" });

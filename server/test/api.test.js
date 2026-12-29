@@ -5,6 +5,7 @@ const { MongoMemoryServer } = require("mongodb-memory-server");
 
 // Uses a temporary database, never your real one
 process.env.JWT_SECRET = "test-secret";
+process.env.REGISTER_LIMIT = "1000"; // these tests create many accounts
 
 const app = require("../src/app");
 const Endpoint = require("../src/models/Endpoint");
@@ -138,4 +139,24 @@ test("accepts schemas with empty arrays and dynamic keys", async () => {
   const schema = inferSchema({ list: [], mixed: [1, null], users: { "a@b.co": 1 } });
   const res = await call("/ingest/events", { key: user.key, body: { method: "GET", path: "/good", schema } });
   assert.strictEqual(res.status, 201);
+});
+
+test("replacing a key stops the old one and only the owner can do it", async () => {
+  const owner = await newUser("rotate@test.com");
+  const other = await newUser("thief@test.com");
+  const url = `/projects/${owner.projectId}/rotate-key`;
+
+  assert.strictEqual((await call(url, { token: other.token, body: {} })).status, 404);
+
+  const { data } = await call(url, { token: owner.token, body: {} });
+  const send = (key) => call("/ingest/events", { key, body: event("/rotate", "number") });
+  assert.strictEqual((await send(owner.key)).status, 401);
+  assert.strictEqual((await send(data.apiKey)).status, 201);
+});
+
+test("does not allow other websites and sends security headers", async () => {
+  const res = await fetch(`${base}/projects`, { headers: { origin: "https://evil.example" } });
+
+  assert.strictEqual(res.headers.get("access-control-allow-origin"), null);
+  assert.ok(res.headers.get("content-security-policy"));
 });

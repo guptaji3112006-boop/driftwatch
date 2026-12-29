@@ -1,7 +1,7 @@
 const path = require("path");
 const express = require("express");
 
-const cors = require("cors");
+const helmet = require("helmet");
 const driftRoutes = require("./routes/drift");
 const usageRoutes = require("./routes/usage");
 const authRoutes = require("./routes/auth");
@@ -10,7 +10,8 @@ const authLimit = require("./middleware/authLimit");
 
 const app = express();
 app.set("trust proxy", 1); // needed for the login limit on Render
-app.use(cors());
+// The dashboard is served from this same address, so no other website needs access
+app.use(helmet());
 app.use(express.json({ limit: "200kb" }));
 
 app.use(express.static(path.join(__dirname, "../../client/dist")));
