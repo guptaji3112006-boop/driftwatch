@@ -8,7 +8,9 @@ Real-time API drift and unused endpoint monitor for Express apps.
 - Sends only the structure of responses, not their values
 - Remembers types already seen, to reduce repeat alerts
 - Tracks calls per route and marks idle routes as unused
-- Live dashboard with search and severity filter
+- Register and login, with hashed passwords and JWT
+- Projects with their own API keys and private data
+- Limits repeated failed login attempts
 
 ## Screenshots
 
@@ -41,27 +43,28 @@ npm install
 ```
 PORT=5000
 MONGO_URI=your-mongodb-connection-string
-DRIFTWATCH_API_KEY=choose-a-long-random-key
+JWT_SECRET=choose-a-long-random-secret
 # optional, default is 43200 (30 days)
 UNUSED_AFTER_MINUTES=43200
 ```
+
+Start the server and dashboard, each in its own terminal:
+
+```bash
+npm run dev -w server
+npm run dev -w client
+```
+
+Open http://localhost:5173, register, create a project and copy its API key.
 
 `demo-api/.env`
 
 ```
 DRIFTWATCH_URL=http://localhost:5000/api/ingest/events
-DRIFTWATCH_API_KEY=same-key-as-server
+DRIFTWATCH_API_KEY=your-project-api-key
 ```
 
-Run each command in its own terminal:
-
-```bash
-npm run dev -w server
-npm run dev -w demo-api
-npm run dev -w client
-```
-
-Open http://localhost:4000/api/products, then the dashboard at http://localhost:5173.
+Then run `npm run dev -w demo-api` and open http://localhost:4000/api/products.
 
 ## Using the SDK
 
@@ -89,11 +92,13 @@ npm test -w driftwatch-express
 
 ## Current limitations
 
-- The dashboard has no login, so run it only locally
-- One shared API key
-- Drift is checked only on successful JSON responses sent with `res.json`
+- One API key per project, with no rotation or revocation
+- No password reset or team roles
+- No separate environments or schema versions
+- Simultaneous requests to the same route are not yet handled safely
+- Drift is checked only on successful responses sent with `res.json`
 - Routes that were never called are not listed
 
 ## Planned
 
-Login and projects, per-project API keys, environments, and startup route registration.
+Backend tests, environments, schema versions, release-based approval of intentional changes, and a standalone Node.js agent.
