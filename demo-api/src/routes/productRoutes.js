@@ -11,12 +11,18 @@ const products = [
   {
     id: 2,
     name: "Mobile",
-    price: 678,
+    price: 789,
+     
   },
   {
     id: 3,
     name: "television",
+    price:"32",
   },
+  {
+    id:4,
+    name:"phone"
+  }
 ];
 
 router.get("/", (req, res) => {

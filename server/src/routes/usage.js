@@ -2,6 +2,7 @@ const router = require("express").Router();
 const Usage = require("../models/Usage");
 const requireAuth = require("../middleware/auth");
 const { requireApiKey } = require("../middleware/apiKey");
+const requireOwnProject = require("../middleware/ownProject");
 
 router.post("/ingest/hits", requireApiKey, async (req, res) => {
   const { method, path } = req.body || {};
@@ -10,16 +11,16 @@ router.post("/ingest/hits", requireApiKey, async (req, res) => {
   }
 
   await Usage.updateOne(
-    { method, path },
+    { projectId: req.projectId, method, path },
     { $inc: { hits: 1 }, $set: { lastSeen: new Date() } },
     { upsert: true },
   );
   res.status(204).end();
 });
 
-router.get("/endpoints", requireAuth, async (req, res) => {
+router.get("/endpoints", requireAuth, requireOwnProject, async (req, res) => {
   const limit = (Number(process.env.UNUSED_AFTER_MINUTES) || 43200) * 60000;
-  const rows = await Usage.find().sort({ lastSeen: 1 }).lean();
+  const rows = await Usage.find({ projectId: req.projectId }).sort({ lastSeen: 1 }).lean();
 
   res.json(
     rows.map((row) => ({

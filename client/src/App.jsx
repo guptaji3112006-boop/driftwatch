@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Endpoints from "./Endpoints.jsx";
 import { apiFetch } from "./api.js";
 import Projects from "./Projects.jsx";
@@ -39,15 +39,27 @@ function App() {
   const [severity, setSeverity] = useState("all");
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
+  const [projectId, setProjectId] = useState("");
+
+  // Clear the old project's alerts as soon as another one is chosen
+  const selectProject = useCallback((id) => {
+    setProjectId(id);
+    setEvents([]);
+    setLoaded(false);
+  }, []);
 
   useEffect(() => {
+    if (!projectId) return;
+    let active = true;
+
     const load = () =>
-      apiFetch("/api/drift-events")
+      apiFetch(`/api/drift-events?projectId=${projectId}`)
         .then((res) => {
           if (!res.ok) throw new Error("Could not load events");
           return res.json();
         })
         .then((data) => {
+          if (!active) return;
           setEvents(data);
           setLoaded(true);
           setError("");
@@ -56,8 +68,11 @@ function App() {
 
     load();
     const timer = setInterval(load, 3000);
-    return () => clearInterval(timer);
-  }, []);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [projectId]);
 
   const stats = [
     ["Drift events", events.length, "text-slate-900"],
@@ -151,8 +166,8 @@ function App() {
           </button>
         </section>
         
-        <Projects />
-        <Endpoints />
+        <Projects selected={projectId} onSelect={selectProject} />
+        <Endpoints key={projectId} projectId={projectId} />
 
         <main className="flex flex-col gap-4">
           {error && (

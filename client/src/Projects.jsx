@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "./api.js";
 
-function Projects() {
+function Projects({ selected, onSelect }) {
   const [projects, setProjects] = useState([]);
   const [name, setName] = useState("");
   const [apiKey, setApiKey] = useState("");
@@ -11,9 +11,12 @@ function Projects() {
   useEffect(() => {
     apiFetch("/api/projects")
       .then((res) => (res.ok ? res.json() : Promise.reject()))
-      .then(setProjects)
+      .then((list) => {
+        setProjects(list);
+        if (list.length) onSelect(list[0]._id);
+      })
       .catch(() => setError("Could not load projects"));
-  }, []);
+  }, [onSelect]);
 
   async function create(e) {
     e.preventDefault();
@@ -29,6 +32,7 @@ function Projects() {
       if (!res.ok) return setError(data.message);
       setProjects((list) => [...list, data]);
       setApiKey(data.apiKey);
+      onSelect(data._id);
       setName("");
     } catch {
       setError("Cannot reach the server");
@@ -63,13 +67,22 @@ function Projects() {
           <code className="break-all">{apiKey}</code>
         </div>
       )}
-      <ul className="mt-3 text-sm">
-        {projects.map((p) => (
-          <li key={p._id} className="py-1">
-            {p.name}
-          </li>
-        ))}
-      </ul>
+      {projects.length > 0 && (
+        <label className="mt-3 flex items-center gap-2 text-sm">
+          Showing project
+          <select
+            className="rounded-lg border border-slate-300 px-3 py-2"
+            value={selected}
+            onChange={(e) => onSelect(e.target.value)}
+          >
+            {projects.map((p) => (
+              <option key={p._id} value={p._id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
     </section>
   );
 }
