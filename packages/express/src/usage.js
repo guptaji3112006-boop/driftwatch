@@ -1,5 +1,7 @@
+const { routePath } = require("./routePath");
+
 // Reports every call to a matched route, including failed ones
-function trackUsage(req, res, { onHit }) {
+function trackUsage(req, res, { onHit, normalizePath }) {
   let route;
   let path;
 
@@ -10,7 +12,12 @@ function trackUsage(req, res, { onHit }) {
     get: () => route,
     set: (value) => {
       route = value;
-      if (value) path = `${req.baseUrl}${value.path}`;
+      if (!value) return;
+      try {
+        path = routePath(req, normalizePath);
+      } catch {
+        // A faulty normalizePath must never break the customer's API
+      }
     },
   });
 

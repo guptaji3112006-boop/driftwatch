@@ -18,7 +18,7 @@ function merge(known, next, path = "$", changes = []) {
     report("became_nullable", "warning");
   }
   if (added.some((t) => t !== "null") && before.some((t) => t !== "null")) {
-    report("type_changed", "breaking", path, { before: known.type, after: type });
+    report("type_changed", "breaking", path, { before: known.type, after: next.type });
   }
 
   const node = { type, optional: known.optional || next.optional };
@@ -34,7 +34,8 @@ function merge(known, next, path = "$", changes = []) {
 
       if (!old) {
         report("field_added", "non-breaking", at);
-        node.properties[key] = now;
+        // Older responses did not have it, so it cannot be required yet
+        node.properties[key] = { ...now, optional: true };
       } else if (!now) {
         if (!old.optional) report("field_removed", "breaking", at);
         node.properties[key] = { ...old, optional: true };

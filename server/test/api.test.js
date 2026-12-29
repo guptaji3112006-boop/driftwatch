@@ -119,3 +119,23 @@ test("simultaneous calls are all counted", async () => {
   const usage = await Usage.findOne({ projectId: user.projectId });
   assert.strictEqual(usage.hits, 20);
 });
+test("rejects a malformed nested schema", async () => {
+  const user = await newUser("bad@test.com");
+  const bad = [
+    { type: "object", properties: { a: { type: 5 } } },
+    { type: "object", properties: { a: null } },
+    { type: "array", items: { type: "nonsense" } },
+  ];
+  for (const schema of bad) {
+    const res = await call("/ingest/events", { key: user.key, body: { method: "GET", path: "/bad", schema } });
+    assert.strictEqual(res.status, 400);
+  }
+});
+
+test("accepts schemas with empty arrays and dynamic keys", async () => {
+  const user = await newUser("good@test.com");
+  const { inferSchema } = require("schema-engine");
+  const schema = inferSchema({ list: [], mixed: [1, null], users: { "a@b.co": 1 } });
+  const res = await call("/ingest/events", { key: user.key, body: { method: "GET", path: "/good", schema } });
+  assert.strictEqual(res.status, 201);
+});

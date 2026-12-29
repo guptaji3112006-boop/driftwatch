@@ -1,6 +1,7 @@
 const router = require("express").Router();
 const DriftEvent = require("../models/DriftEvent");
 const recordSchema = require("../services/recordSchema");
+const isValidSchema = require("../services/validateSchema");
 const requireAuth = require("../middleware/auth");
 const { requireApiKey } = require("../middleware/apiKey");
 const requireOwnProject = require("../middleware/ownProject");
@@ -10,11 +11,11 @@ router.post("/ingest/events", requireApiKey, async (req, res) => {
   if (
     typeof method !== "string" ||
     typeof path !== "string" ||
-    typeof schema?.type !== "string"
+    !isValidSchema(schema)
   ) {
     return res
       .status(400)
-      .json({ message: "method, path and schema are required" });
+      .json({ message: "method, path and a valid schema are required" });
   }
 
   const outcome = await recordSchema({ projectId: req.projectId, method, path, schema });

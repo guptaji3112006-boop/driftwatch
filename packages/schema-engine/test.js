@@ -46,3 +46,21 @@ test("null is a warning once, and object fields are remembered", () => {
     ["type_changed $.u.id"],
   ]);
 });
+test("shows the type that actually arrived", () => {
+  const result = learn(inferSchema({ p: 1 }), inferSchema({ p: "1" }));
+  assert.strictEqual(result.changes[0].before, "number");
+  assert.strictEqual(result.changes[0].after, "string");
+});
+
+test("a newly added field can be missing without an alert", () => {
+  assert.deepStrictEqual(run({ a: 1 }, { a: 1, b: 2 }, { a: 1 }), [["field_added $.b"], []]);
+});
+
+test("hides data used as field names", () => {
+  const schema = inferSchema({ users: { "jane@x.com": 1, "550e8400-e29b-41d4-a716-446655440000": 2 } });
+  assert.deepStrictEqual(Object.keys(schema.properties.users.properties), ["*"]);
+});
+
+test("different dynamic keys do not cause alerts", () => {
+  assert.deepStrictEqual(run({ m: { "a@x.com": 1 } }, { m: { "b@x.com": 2 } }, { m: {} }), [[], []]);
+});

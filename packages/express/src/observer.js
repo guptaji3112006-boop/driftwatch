@@ -1,7 +1,8 @@
 const { inferSchema } = require("schema-engine");
+const { routePath } = require("./routePath");
 
  
-function observeRequest(req, res, { onEvent }) {
+function observeRequest(req, res, { onEvent, normalizePath }) {
   const start = Date.now();
   const originalJson = res.json.bind(res);
 
@@ -12,7 +13,7 @@ function observeRequest(req, res, { onEvent }) {
       if (req.route && res.statusCode >= 200 && res.statusCode < 300) {
         const event = {
           method: req.method,
-          path: `${req.baseUrl}${req.route.path}`,
+          path: routePath(req, normalizePath),
           statusCode: res.statusCode,
           durationMs: Date.now() - start,
           schema: inferSchema(JSON.parse(JSON.stringify(body))),

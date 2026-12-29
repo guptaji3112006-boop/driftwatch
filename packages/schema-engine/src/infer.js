@@ -1,5 +1,8 @@
 const { mergeItems } = require("./merge");
 
+// Keys that are really data: emails, numbers, UUIDs, long hex IDs
+const DATA_KEY = /@|^\d+$|^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$|^[0-9a-f]{16,}$/i;
+
 function inferSchema(data) {
   if (data === null) return { type: "null" };
 
@@ -10,7 +13,12 @@ function inferSchema(data) {
   if (typeof data === "object") {
     const properties = {};
     for (const [key, value] of Object.entries(data)) {
-      properties[key] = inferSchema(value);
+      if (DATA_KEY.test(key)) {
+        // All such keys share one optional entry, so the real key is never sent
+        properties["*"] = { ...mergeItems(properties["*"], inferSchema(value)), optional: true };
+      } else {
+        properties[key] = inferSchema(value);
+      }
     }
     return { type: "object", properties };
   }

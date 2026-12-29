@@ -88,6 +88,7 @@ Add it before your routes.
 ```bash
 npm test -w schema-engine
 npm test -w driftwatch-express
+npm test -w server
 ```
 
 ## Current limitations
@@ -95,10 +96,11 @@ npm test -w driftwatch-express
 - One API key per project, with no rotation or revocation
 - No password reset or team roles
 - No separate environments or schema versions
-- Simultaneous requests to the same route are not yet handled safely
+- Real IDs in mounted paths are recognised only if they look like numbers, UUIDs or MongoDB IDs; use the `normalizePath` option for others
+- Field names that look like emails or IDs are replaced with `*`; other data used as keys is still sent
 - Drift is checked only on successful responses sent with `res.json`
 - Routes that were never called are not listed
 
 ## Planned
 
-Backend tests, environments, schema versions, release-based approval of intentional changes, and a standalone Node.js agent.
+Environments, schema versions, release-based approval of intentional changes, and a standalone Node.js agent.
