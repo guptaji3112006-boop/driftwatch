@@ -17,7 +17,7 @@ const products = [
   {
     id: 3,
     name: "television",
-    price:"32",
+    price:"34",
   },
   {
     id:4,
