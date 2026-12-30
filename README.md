@@ -6,7 +6,9 @@ Real-time API drift and unused endpoint monitor for Express apps.
 
 - Detects type changes, removed fields, new fields and nullable fields
 - Sends only the structure of responses, not their values
-- Remembers types already seen, to reduce repeat alerts
+- Keeps an approved schema for each route, which never changes by itself
+- Groups repeated differences into one alert, which you accept or reject
+- Keeps a version history of approved schemas
 - Tracks calls per route and marks idle routes as unused
 - Register and login, with hashed passwords and JWT
 - Projects with their own API keys and private data
@@ -98,7 +100,9 @@ npm test -w server
 - Each project accepts 600 ingestion requests a minute (each monitored call sends up to 2); extra data is dropped
 - Rate limits are kept in memory, so they reset on restart
 - No password reset or team roles
-- No separate environments or schema versions
+- No separate environments or release-based approval yet
+- The first response becomes version 1, so start with your API in its correct shape
+- A field that only sometimes appears raises an alert until you accept it once
 - Real IDs in mounted paths are recognised only if they look like numbers, UUIDs or MongoDB IDs; use the `normalizePath` option for others
 - Field names that look like emails or IDs are replaced with `*`; other data used as keys is still sent
 - Drift is checked only on successful responses sent with `res.json`
@@ -106,4 +110,4 @@ npm test -w server
 
 ## Planned
 
-Environments, schema versions, release-based approval of intentional changes, and a standalone Node.js agent.
+Environments, release-based approval of intentional changes, and a standalone Node.js agent.

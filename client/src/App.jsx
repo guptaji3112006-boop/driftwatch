@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import Endpoints from "./Endpoints.jsx";
 import { apiFetch } from "./api.js";
 import Projects from "./Projects.jsx";
+import AlertReview from "./AlertReview.jsx";
 
 const badge = {
   breaking: "bg-red-100 text-red-800",
@@ -19,6 +20,7 @@ function describe(c) {
   if (c.kind === "field_removed") return "field was removed";
   if (c.kind === "field_added") return "new field was added";
   if (c.kind === "became_nullable") return "became nullable";
+  if (c.kind === "items_added") return "list items seen for the first time";
   return c.kind;
 }
 
@@ -75,15 +77,21 @@ function App() {
   }, [projectId]);
 
   const stats = [
-    ["Drift events", events.length, "text-slate-900"],
     [
-      "Breaking changes",
-      events.flatMap((e) => e.changes).filter((c) => c.severity === "breaking")
-        .length,
+      "Open alerts",
+      events.filter((e) => e.status === "open").length,
+      "text-slate-900",
+    ],
+    [
+      "Open breaking changes",
+      events
+        .filter((e) => e.status === "open")
+        .flatMap((e) => e.changes)
+        .filter((c) => c.severity === "breaking").length,
       "text-red-600",
     ],
     [
-      "Endpoints",
+      "Endpoints with alerts",
       new Set(events.map((e) => `${e.method} ${e.path}`)).size,
       "text-indigo-600",
     ],
@@ -187,9 +195,9 @@ function App() {
                 </div>
                 <time
                   className="font-mono text-xs text-slate-500"
-                  title={new Date(event.createdAt).toLocaleString()}
+                  title={new Date(event.lastSeenAt).toLocaleString()}
                 >
-                  {timeAgo(event.createdAt)}
+                  {timeAgo(event.lastSeenAt)}
                 </time>
               </header>
               <ul className="divide-y divide-slate-200">
@@ -212,6 +220,7 @@ function App() {
                   </li>
                 ))}
               </ul>
+              <AlertReview alert={event} projectId={projectId} />
             </article>
           ))}
 

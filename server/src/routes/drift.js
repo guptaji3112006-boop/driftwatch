@@ -1,6 +1,10 @@
 const router = require("express").Router();
+const mongoose = require("mongoose");
 const DriftEvent = require("../models/DriftEvent");
 const recordSchema = require("../services/recordSchema");
+const { acceptAlert, rejectAlert } = require("../services/reviewAlert");
+const Endpoint = require("../models/Endpoint");
+const SchemaVersion = require("../models/SchemaVersion");
 const isValidSchema = require("../services/validateSchema");
 const requireAuth = require("../middleware/auth");
 const { requireApiKey } = require("../middleware/apiKey");
@@ -23,8 +27,48 @@ router.post("/ingest/events", badKeyLimit, requireApiKey, projectLimit, async (r
   res.status(outcome.result === "baseline saved" ? 201 : 200).json(outcome);
 });
 
-router.get("/drift-events", requireAuth, requireOwnProject, async (req, res) => {
-  res.json(await DriftEvent.find({ projectId: req.projectId }).sort({ createdAt: -1 }).limit(50));
+const owner = [requireAuth, requireOwnProject];
+
+router.get("/drift-events", owner, async (req, res) => {
+  // Alerts saved before versioning have no fingerprint and are left out
+  const filter = { projectId: req.projectId, fingerprint: { $exists: true } };
+  res.json(await DriftEvent.find(filter).select("-observedSchemaJson").sort({ lastSeenAt: -1 }).limit(50));
+});
+
+router.post("/drift-events/:id/:action", owner, async (req, res) => {
+  const { id, action } = req.params;
+  const review = { accept: acceptAlert, reject: rejectAlert }[action];
+  if (!review || !mongoose.isValidObjectId(id)) {
+    return res.status(404).json({ message: "Not found" });
+  }
+
+  const outcome = await review(id, req.projectId);
+  if (!outcome) return res.status(409).json({ message: "This alert is no longer open" });
+  if (outcome.conflict) {
+    return res.status(409).json({ message: "The approved version just changed. Check the newest alerts" });
+  }
+  res.json({ version: outcome.version });
+});
+
+router.get("/versions", owner, async (req, res) => {
+  const { method, path } = req.query;
+  if (typeof method !== "string" || typeof path !== "string") {
+    return res.status(400).json({ message: "method and path are required" });
+  }
+
+  const endpoint = await Endpoint.findOne({ projectId: req.projectId, method, path });
+  const versions = endpoint
+    ? await SchemaVersion.find({ endpointId: endpoint._id }).sort({ version: -1 }).limit(20)
+    : [];
+
+  res.json(
+    versions.map((v) => ({
+      version: v.version,
+      source: v.source,
+      createdAt: v.createdAt,
+      schema: JSON.parse(v.schemaJson),
+    }))
+  );
 });
 
 module.exports = router;

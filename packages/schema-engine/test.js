@@ -64,3 +64,23 @@ test("hides data used as field names", () => {
 test("different dynamic keys do not cause alerts", () => {
   assert.deepStrictEqual(run({ m: { "a@x.com": 1 } }, { m: { "b@x.com": 2 } }, { m: {} }), [[], []]);
 });
+
+const { diffSchemas, approveSchema } = require(".");
+
+test("after accepting, the accepted response no longer differs", () => {
+  const cases = [
+    [{ p: 1 }, { p: "1" }],
+    [{ a: 1, b: 2 }, { a: 1 }],
+    [{ a: 1 }, { a: null }],
+    [{ u: { id: 1 } }, { u: null }],
+    [[], [{ a: 1 }]],
+    [[{ a: 1 }], [{ a: 1 }, {}]],
+    [{ d: [1] }, { d: { x: 1 } }],
+  ];
+  for (const [first, second] of cases) {
+    const approved = inferSchema(first);
+    const observed = inferSchema(second);
+    assert.notStrictEqual(diffSchemas(approved, observed).length, 0);
+    assert.deepStrictEqual(diffSchemas(approveSchema(approved, observed), observed), []);
+  }
+});

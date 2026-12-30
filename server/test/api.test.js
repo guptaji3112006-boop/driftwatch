@@ -11,6 +11,8 @@ const app = require("../src/app");
 const Endpoint = require("../src/models/Endpoint");
 const DriftEvent = require("../src/models/DriftEvent");
 const Usage = require("../src/models/Usage");
+const SchemaVersion = require("../src/models/SchemaVersion");
+const EndpointBaseline = require("../src/models/EndpointBaseline");
 const User = require("../src/models/User");
 
 let mongo;
@@ -20,7 +22,7 @@ let base;
 before(async () => {
   mongo = await MongoMemoryServer.create();
   await mongoose.connect(mongo.getUri());
-  await Promise.all([Endpoint, Usage, User].map((model) => model.init())); // build unique indexes
+  await Promise.all([Endpoint, Usage, User, DriftEvent, SchemaVersion, EndpointBaseline].map((model) => model.init())); // build unique indexes
   server = app.listen(0);
   base = `http://localhost:${server.address().port}/api`;
 });
@@ -100,15 +102,15 @@ test("simultaneous identical changes create one alert", async () => {
   assert.strictEqual(await DriftEvent.countDocuments({ projectId: user.projectId }), 1);
 });
 
-test("simultaneous different changes are all remembered", async () => {
+test("simultaneous different changes never alter the approved version", async () => {
   const user = await newUser("mixed@test.com");
   await call("/ingest/events", { key: user.key, body: event("/mixed", "number") });
   await Promise.all(
     ["string", "boolean"].map((type) => call("/ingest/events", { key: user.key, body: event("/mixed", type) }))
   );
 
-  const endpoint = await Endpoint.findOne({ projectId: user.projectId });
-  assert.strictEqual(JSON.parse(endpoint.schemaJson).properties.price.type, "boolean|number|string");
+  assert.strictEqual(await DriftEvent.countDocuments({ projectId: user.projectId }), 2);
+  assert.strictEqual(await SchemaVersion.countDocuments({ projectId: user.projectId }), 1);
 });
 
 test("simultaneous calls are all counted", async () => {
@@ -159,4 +161,80 @@ test("does not allow other websites and sends security headers", async () => {
 
   assert.strictEqual(res.headers.get("access-control-allow-origin"), null);
   assert.ok(res.headers.get("content-security-policy"));
+});
+
+async function setup(email, path = "/review") {
+  const user = await newUser(email);
+  const send = async (type) => (await call("/ingest/events", { key: user.key, body: event(path, type) })).data.result;
+  const q = `?projectId=${user.projectId}`;
+  const alerts = async () => (await call(`/drift-events${q}`, { token: user.token })).data;
+  const review = (id, action, token = user.token) => call(`/drift-events/${id}/${action}${q}`, { token, body: {} });
+  const versions = async () => (await call(`/versions${q}&method=GET&path=${path}`, { token: user.token })).data;
+  return { ...user, send, alerts, review, versions };
+}
+
+test("groups repeats and keeps the approved version until accepted", async () => {
+  const t = await setup("group@test.com");
+  await t.send("number");
+  await t.send("string");
+  assert.strictEqual(await t.send("number"), "matches baseline");
+  await t.send("string");
+
+  const [alert, ...rest] = await t.alerts();
+  assert.strictEqual(rest.length, 0);
+  assert.strictEqual(alert.count, 2);
+  assert.strictEqual(alert.status, "open");
+  assert.strictEqual((await t.versions()).length, 1);
+});
+
+test("accepting creates version 2 and reverting then alerts", async () => {
+  const t = await setup("accept@test.com");
+  await t.send("number");
+  await t.send("string");
+  const [alert] = await t.alerts();
+
+  assert.strictEqual((await t.review(alert._id, "accept")).data.version, 2);
+  assert.strictEqual((await t.review(alert._id, "accept")).status, 409);
+  assert.strictEqual(await t.send("string"), "matches baseline");
+  assert.strictEqual(await t.send("number"), "differs from baseline");
+  assert.deepStrictEqual((await t.versions()).map((v) => v.schema.properties.price.type), ["string", "number"]);
+});
+
+test("rejecting keeps version 1 and only the owner can review", async () => {
+  const t = await setup("reject@test.com");
+  const thief = await newUser("intruder@test.com");
+  await t.send("number");
+  await t.send("string");
+  const [alert] = await t.alerts();
+
+  assert.strictEqual((await t.review(alert._id, "accept", thief.token)).status, 404);
+  assert.strictEqual((await t.review(alert._id, "reject")).status, 200);
+  await t.send("string");
+
+  const [after] = await t.alerts();
+  assert.strictEqual(after.status, "rejected");
+  assert.strictEqual(after.count, 2);
+  assert.strictEqual((await t.versions()).length, 1);
+});
+
+test("accepting two alerts at once creates only one new version", async () => {
+  const t = await setup("twice@test.com");
+  await t.send("number");
+  await t.send("string");
+  await t.send("boolean");
+  const [a, b] = await t.alerts();
+
+  await Promise.all([t.review(a._id, "accept"), t.review(b._id, "accept")]);
+  assert.strictEqual((await t.versions()).length, 2);
+  assert.strictEqual((await t.alerts()).filter((x) => x.status === "open").length, 0);
+});
+
+test("works with data saved before versioning", async () => {
+  const t = await setup("old@test.com", "/old");
+  const projectId = new mongoose.Types.ObjectId(t.projectId);
+  await Endpoint.collection.insertOne({ projectId, method: "GET", path: "/old", schemaJson: "{}" });
+  await DriftEvent.collection.insertMany([{ projectId, changes: [] }, { projectId, changes: [] }]);
+
+  assert.strictEqual(await t.send("number"), "baseline saved");
+  assert.deepStrictEqual(await t.alerts(), []);
 });
