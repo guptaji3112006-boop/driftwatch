@@ -16,7 +16,11 @@ const products = [
     college:"bpit",
     year:2,
     name:"ratnesh",
-    age:"75",
+    age:78,
+  },{
+    id:4,
+    college:"bpit",
+    age:23
   }
 ];
 
