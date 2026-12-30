@@ -7,7 +7,8 @@ const schemaVersionSchema = new mongoose.Schema(
     endpointId: { type: mongoose.Schema.Types.ObjectId, ref: "Endpoint", required: true },
     version: { type: Number, required: true },
     schemaJson: { type: String, required: true },
-    source: { type: String, enum: ["first response", "accepted"], required: true },
+    source: { type: String, enum: ["first response", "accepted", "release"], required: true },
+    release: String,
   },
   { timestamps: true }
 );

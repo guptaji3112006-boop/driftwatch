@@ -5,6 +5,7 @@ function Projects({ selected, onSelect, environment, onEnvironment }) {
   const [projects, setProjects] = useState([]);
   const [name, setName] = useState("");
   const [apiKey, setApiKey] = useState("");
+  const [releaseKey, setReleaseKey] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -39,6 +40,21 @@ function Projects({ selected, onSelect, environment, onEnvironment }) {
       setError("Cannot reach the server");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function newReleaseKey() {
+    if (!window.confirm("Create a new release key? Any old release key will stop working.")) return;
+    setError("");
+    setApiKey("");
+    setReleaseKey("");
+    try {
+      const res = await apiFetch(`/api/projects/${selected}/rotate-key?environment=release`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) return setError(data.message);
+      setReleaseKey(data.apiKey);
+    } catch {
+      setError("Cannot reach the server");
     }
   }
 
@@ -82,6 +98,12 @@ function Projects({ selected, onSelect, environment, onEnvironment }) {
           <code className="break-all">{apiKey}</code>
         </div>
       )}
+      {releaseKey && (
+        <div className="mt-3 rounded-lg bg-amber-100 p-3 text-sm text-amber-900">
+          <p>Release key. Copy it now and keep it out of your app.</p>
+          <code className="break-all">{releaseKey}</code>
+        </div>
+      )}
       {projects.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
           <label htmlFor="project">Showing project</label>
@@ -103,6 +125,9 @@ function Projects({ selected, onSelect, environment, onEnvironment }) {
           <button type="button" onClick={replaceKey} className="rounded-lg border border-slate-300 px-3 py-2">
             New {environment} key
           </button>
+          <button type="button" onClick={newReleaseKey} className="rounded-lg border border-slate-300 px-3 py-2">
+            New release key
+          </button>
           <label htmlFor="environment">Environment</label>
           <select
             id="environment"
@@ -110,6 +135,7 @@ function Projects({ selected, onSelect, environment, onEnvironment }) {
             value={environment}
             onChange={(e) => {
               setApiKey("");
+    setReleaseKey("");
               onEnvironment(e.target.value);
             }}
           >

@@ -2,7 +2,7 @@ const { inferSchema } = require("schema-engine");
 const { routePath } = require("./routePath");
 
  
-function observeRequest(req, res, { onEvent, normalizePath }) {
+function observeRequest(req, res, { onEvent, normalizePath, release }) {
   const start = Date.now();
   const originalJson = res.json.bind(res);
 
@@ -16,6 +16,7 @@ function observeRequest(req, res, { onEvent, normalizePath }) {
           path: routePath(req, normalizePath),
           statusCode: res.statusCode,
           durationMs: Date.now() - start,
+          release,
           schema: inferSchema(JSON.parse(JSON.stringify(body))),
           timestamp: new Date().toISOString(),
         };

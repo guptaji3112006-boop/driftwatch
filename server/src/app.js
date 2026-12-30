@@ -6,6 +6,7 @@ const driftRoutes = require("./routes/drift");
 const usageRoutes = require("./routes/usage");
 const authRoutes = require("./routes/auth");
 const projectRoutes = require("./routes/projects");
+const releaseRoutes = require("./routes/releases");
 const authLimit = require("./middleware/authLimit");
 
 const app = express();
@@ -19,5 +20,6 @@ app.use("/api/auth", authLimit, authRoutes);
 app.use("/api", driftRoutes);
 app.use("/api", usageRoutes);
 app.use("/api", projectRoutes);
+app.use("/api", releaseRoutes);
 
 module.exports = app;

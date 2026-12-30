@@ -30,7 +30,12 @@ function diffSchemas(approved, observed, path = "$", changes = []) {
     }
     for (const key of Object.keys(observed.properties)) {
       if (!has(approved, key)) {
-        changes.push({ kind: "field_added", severity: "non-breaking", path: `${path}.${key}` });
+        changes.push({
+          kind: "field_added",
+          severity: "non-breaking",
+          path: `${path}.${key}`,
+          after: observed.properties[key].type,
+        });
       }
     }
   }

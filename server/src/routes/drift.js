@@ -2,6 +2,7 @@ const router = require("express").Router();
 const mongoose = require("mongoose");
 const DriftEvent = require("../models/DriftEvent");
 const recordSchema = require("../services/recordSchema");
+const { isName } = require("../services/releaseRules");
 const { acceptAlert, rejectAlert } = require("../services/reviewAlert");
 const Endpoint = require("../models/Endpoint");
 const SchemaVersion = require("../models/SchemaVersion");
@@ -12,7 +13,7 @@ const { badKeyLimit, projectLimit } = require("../middleware/limits");
 const requireOwnProject = require("../middleware/ownProject");
 
 router.post("/ingest/events", badKeyLimit, requireApiKey, projectLimit, async (req, res) => {
-  const { method, path, schema } = req.body || {};
+  const { method, path, schema, release } = req.body || {};
   if (
     typeof method !== "string" ||
     typeof path !== "string" ||
@@ -29,6 +30,7 @@ router.post("/ingest/events", badKeyLimit, requireApiKey, projectLimit, async (r
     method,
     path,
     schema,
+    release: isName(release) ? release : undefined,
   });
   res.status(outcome.result === "baseline saved" ? 201 : 200).json(outcome);
 });
@@ -80,6 +82,7 @@ router.get("/versions", owner, async (req, res) => {
     versions.map((v) => ({
       version: v.version,
       source: v.source,
+      release: v.release,
       createdAt: v.createdAt,
       schema: JSON.parse(v.schemaJson),
     }))

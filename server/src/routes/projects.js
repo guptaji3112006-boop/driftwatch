@@ -46,7 +46,8 @@ router.post("/projects", requireAuth, async (req, res) => {
 // Creates or replaces one environment's key. An old one stops working at once
 router.post("/projects/:id/rotate-key", requireAuth, async (req, res) => {
   const { environment = "production" } = req.query;
-  if (!Object.hasOwn(KEY_FIELDS, environment)) {
+  const fields = { ...KEY_FIELDS, release: "releaseKeyHash" };
+  if (!Object.hasOwn(fields, environment)) {
     return res.status(400).json({ message: "Unknown environment" });
   }
 
@@ -55,7 +56,7 @@ router.post("/projects/:id/rotate-key", requireAuth, async (req, res) => {
     mongoose.isValidObjectId(req.params.id) &&
     (await Project.findOneAndUpdate(
       { _id: req.params.id, userId: req.userId },
-      { [KEY_FIELDS[environment]]: hashKey(apiKey) }
+      { [fields[environment]]: hashKey(apiKey) }
     ));
 
   if (!project) return res.status(404).json({ message: "Project not found" });

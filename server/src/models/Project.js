@@ -12,6 +12,7 @@ const projectSchema = new mongoose.Schema(
     keyHash: { type: String, required: true, unique: true }, // Production
     developmentKeyHash: { type: String, unique: true, sparse: true },
     stagingKeyHash: { type: String, unique: true, sparse: true },
+    releaseKeyHash: { type: String, unique: true, sparse: true }, // registers releases only
   },
   { timestamps: true },
 );

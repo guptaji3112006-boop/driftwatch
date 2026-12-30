@@ -15,6 +15,7 @@ Real-time API drift and unused endpoint monitor for Express apps.
 - Limits failed logins, new accounts and incoming events
 - Development, Staging and Production, each with its own API key, versions and alerts
 - Create or replace an API key from the dashboard
+- Declare planned changes per release, so they are accepted without clicking
 
 ## Screenshots
 
@@ -95,13 +96,30 @@ npm test -w driftwatch-express
 npm test -w server
 ```
 
+## Planned changes (releases)
+
+1. Copy `drift.example.json` to `drift.json` and list the changes you intend to make.
+2. On the dashboard, create a **release key**.
+3. Register the release (PowerShell):
+
+```powershell
+$env:DRIFTWATCH_SERVER="http://localhost:5000"
+$env:DRIFTWATCH_RELEASE_KEY="your-release-key"
+node scripts/register-release.js drift.json
+```
+
+4. Give your app the same name, for example `DRIFTWATCH_RELEASE=v2`, and deploy.
+
+Every change in a response must be declared exactly, or nothing is accepted and you get an alert.
+
 ## Current limitations
 
 - One API key per environment
 - Each project accepts 600 ingestion requests a minute (each monitored call sends up to 2); extra data is dropped
 - Rate limits are kept in memory, so they reset on restart
 - No password reset or team roles
-- No release-based approval yet
+- Release approval is declared by hand; there is no CI integration or rollback yet
+- During a rolling deployment, servers still running the old code can raise alerts
 - The first response becomes version 1, so start with your API in its correct shape
 - A field that only sometimes appears raises an alert until you accept it once
 - Real IDs in mounted paths are recognised only if they look like numbers, UUIDs or MongoDB IDs; use the `normalizePath` option for others

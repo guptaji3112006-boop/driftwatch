@@ -45,7 +45,8 @@ function AlertReview({ alert, projectId, environment }) {
     <div className="mt-3 border-t border-slate-200 pt-3">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="mr-auto text-slate-600">
-          Status: <b>{alert.status}</b> · seen {alert.count} {alert.count === 1 ? 'time' : 'times'}
+          Status: <b>{alert.status}</b>
+          {alert.release && ` by release ${alert.release}`} · seen {alert.count} {alert.count === 1 ? 'time' : 'times'}
         </span>
         {alert.status === 'open' && (
           <>
@@ -65,7 +66,7 @@ function AlertReview({ alert, projectId, environment }) {
       {versions?.map((v) => (
         <details key={v.version} className="mt-2 text-sm">
           <summary className="cursor-pointer">
-            Version {v.version} · {v.source} · {new Date(v.createdAt).toLocaleString()}
+            Version {v.version} · {v.release ? `release ${v.release}` : v.source} · {new Date(v.createdAt).toLocaleString()}
           </summary>
           <pre className="mt-1 overflow-x-auto rounded-lg bg-slate-100 p-3">{lines(v.schema).join('\n')}</pre>
         </details>

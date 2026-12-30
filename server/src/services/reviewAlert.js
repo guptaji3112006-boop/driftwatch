@@ -13,7 +13,7 @@ const claim = (id, projectId, status) =>
 
 const rejectAlert = (id, projectId) => claim(id, projectId, "rejected");
 
-async function acceptAlert(id, projectId) {
+async function acceptAlert(id, projectId, release) {
   const alert = await claim(id, projectId, "accepted");
   if (!alert) return null;
 
@@ -33,9 +33,11 @@ async function acceptAlert(id, projectId) {
       endpointId,
       version: base.version + 1,
       schemaJson: JSON.stringify(schema),
-      source: "accepted",
+      source: release ? "release" : "accepted",
+      release,
     });
     await point(version._id);
+    if (release) await DriftEvent.updateOne({ _id: alert._id }, { release });
     // Other alerts were compared with the old version
     await supersede({ endpointId, baseVersionId, status: "open" });
     return { version: version.version };

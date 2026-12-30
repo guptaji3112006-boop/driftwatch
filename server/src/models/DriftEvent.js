@@ -15,6 +15,7 @@ const driftEventSchema = new mongoose.Schema(
     observedSchemaJson: String,
     status: { type: String, enum: ["open", "accepted", "rejected", "superseded"], default: "open" },
     count: Number,
+    release: String, // set when a declared release accepted it
     lastSeenAt: Date,
   },
   { timestamps: true }

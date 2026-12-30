@@ -3,6 +3,9 @@ const Endpoint = require("../models/Endpoint");
 const SchemaVersion = require("../models/SchemaVersion");
 const EndpointBaseline = require("../models/EndpointBaseline");
 const DriftEvent = require("../models/DriftEvent");
+const Release = require("../models/Release");
+const { isDeclared } = require("./releaseRules");
+const { acceptAlert } = require("./reviewAlert");
 
 // Two requests can try to create the same record. The loser simply tries again
 const retryOnDuplicate = (run) =>
@@ -42,7 +45,7 @@ async function getBaseline(projectId, endpointId, schema) {
 }
 
 // Compares a response with the approved version. It never changes that version
-async function recordSchema({ projectId, environment, method, path, schema }) {
+async function recordSchema({ projectId, environment, method, path, schema, release }) {
   const route = { projectId, environment, method, path };
   const endpoint = await retryOnDuplicate(() =>
     Endpoint.findOneAndUpdate(route, { $setOnInsert: route }, { upsert: true, returnDocument: "after" })
@@ -74,6 +77,15 @@ async function recordSchema({ projectId, environment, method, path, schema }) {
       { upsert: true }
     )
   );
+  // Accept automatically only if this release declared every one of the changes
+  const plan = release && (await Release.findOne({ projectId, environment, name: release }));
+  if (plan && isDeclared(plan, method, path, changes)) {
+    const alert = await DriftEvent.findOne(identity);
+    // A change someone already rejected stays rejected
+    const accepted = await acceptAlert(alert._id, projectId, release);
+    if (accepted?.version) return { result: "accepted by release", changes };
+  }
+
   return { result: "differs from baseline", changes };
 }
 

@@ -10,6 +10,7 @@ app.use(
   driftwatchMiddleware({
     endpoint: process.env.DRIFTWATCH_URL,
     apiKey: process.env.DRIFTWATCH_API_KEY,
+    release: process.env.DRIFTWATCH_RELEASE,
     onError: (error) => console.error("DriftWatch:", error.message),
   })
 );

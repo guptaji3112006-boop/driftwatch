@@ -14,6 +14,7 @@ const Usage = require("../src/models/Usage");
 const SchemaVersion = require("../src/models/SchemaVersion");
 const EndpointBaseline = require("../src/models/EndpointBaseline");
 const User = require("../src/models/User");
+const Release = require("../src/models/Release");
 
 let mongo;
 let server;
@@ -22,7 +23,7 @@ let base;
 before(async () => {
   mongo = await MongoMemoryServer.create();
   await mongoose.connect(mongo.getUri());
-  await Promise.all([Endpoint, Usage, User, DriftEvent, SchemaVersion, EndpointBaseline].map((model) => model.init())); // build unique indexes
+  await Promise.all([Endpoint, Usage, User, DriftEvent, SchemaVersion, EndpointBaseline, Release].map((model) => model.init())); // build unique indexes
   server = app.listen(0);
   base = `http://localhost:${server.address().port}/api`;
 });
@@ -287,4 +288,72 @@ test("moves data saved before environments into Production", async () => {
   // The old index is gone, so another environment can use the same route
   await Usage.create({ ...route, environment: "development", hits: 1 });
   await Endpoint.create({ ...route, environment: "development" });
+});
+
+async function releaseSetup(email) {
+  const t = await setup(email, "/rel");
+  const rotated = await call(`/projects/${t.projectId}/rotate-key?environment=release`, { token: t.token, body: {} });
+  const releaseKey = rotated.data.apiKey;
+  const change = { endpoint: "GET /rel", path: "$.price", from: "number", to: "string" };
+  const register = (body, key = releaseKey) =>
+    call("/releases", { key, body: { release: "v2", environment: "production", changes: [change], ...body } });
+  const sendAs = async (release, properties) => {
+    const schema = { type: "object", properties };
+    const body = { method: "GET", path: "/rel", schema, release };
+    return (await call("/ingest/events", { key: t.key, body })).data.result;
+  };
+  await t.send("number");
+  return { ...t, releaseKey, change, register, sendAs };
+}
+
+const price = (type) => ({ price: { type } });
+
+test("a declared change is accepted and recorded", async () => {
+  const t = await releaseSetup("rel1@test.com");
+  assert.strictEqual((await t.register({})).status, 201);
+  assert.strictEqual(await t.sendAs("v2", price("string")), "accepted by release");
+
+  const [alert] = await t.alerts();
+  assert.deepStrictEqual([alert.status, alert.release, alert.changes[0].severity], ["accepted", "v2", "breaking"]);
+  assert.strictEqual((await t.versions())[0].release, "v2");
+});
+
+test("a release name alone or a partial match approves nothing", async () => {
+  const t = await releaseSetup("rel2@test.com");
+  assert.strictEqual(await t.sendAs("v2", price("string")), "differs from baseline"); // not registered
+  await t.register({});
+  assert.strictEqual(await t.sendAs("v3", price("string")), "differs from baseline");
+  assert.strictEqual(await t.sendAs(undefined, price("string")), "differs from baseline");
+  assert.strictEqual(await t.sendAs("v2", price("boolean")), "differs from baseline");
+  const extra = { ...price("string"), surprise: { type: "string" } };
+  assert.strictEqual(await t.sendAs("v2", extra), "differs from baseline");
+  assert.strictEqual((await t.versions()).length, 1);
+});
+
+test("releases are limited to their environment and need the release key", async () => {
+  const t = await releaseSetup("rel3@test.com");
+  assert.strictEqual((await t.register({}, t.key)).status, 401); // the app's own key
+  assert.strictEqual((await t.register({ environment: "development" })).status, 201);
+  assert.strictEqual(await t.sendAs("v2", price("string")), "differs from baseline");
+  assert.strictEqual((await t.register({})).status, 201);
+  assert.strictEqual((await t.register({})).status, 409);
+  assert.strictEqual((await t.register({ release: "v9", changes: [{ path: "$" }] })).status, 400);
+});
+
+test("a rejected change is not revived by a release", async () => {
+  const t = await releaseSetup("rel4@test.com");
+  await t.sendAs("v2", price("string"));
+  const [alert] = await t.alerts();
+  await t.review(alert._id, "reject");
+  await t.register({});
+
+  assert.strictEqual(await t.sendAs("v2", price("string")), "differs from baseline");
+  assert.strictEqual((await t.versions()).length, 1);
+});
+
+test("many requests of a declared change create one version", async () => {
+  const t = await releaseSetup("rel5@test.com");
+  await t.register({});
+  await Promise.all(Array.from({ length: 10 }, () => t.sendAs("v2", price("string"))));
+  assert.strictEqual((await t.versions()).length, 2);
 });
