@@ -4,6 +4,7 @@ const crypto = require("crypto");
 const requireAuth = require("../middleware/auth");
 const { hashKey } = require("../middleware/apiKey");
 const Project = require("../models/Project");
+const { KEY_FIELDS } = require("../environments");
 
 const MAX_PROJECTS = 20;
 
@@ -42,14 +43,19 @@ router.post("/projects", requireAuth, async (req, res) => {
   res.status(201).json({ _id: project._id, name, apiKey });
 });
 
-// Replaces a leaked key. The old one stops working at once
+// Creates or replaces one environment's key. An old one stops working at once
 router.post("/projects/:id/rotate-key", requireAuth, async (req, res) => {
+  const { environment = "production" } = req.query;
+  if (!Object.hasOwn(KEY_FIELDS, environment)) {
+    return res.status(400).json({ message: "Unknown environment" });
+  }
+
   const apiKey = newApiKey();
   const project =
     mongoose.isValidObjectId(req.params.id) &&
     (await Project.findOneAndUpdate(
       { _id: req.params.id, userId: req.userId },
-      { keyHash: hashKey(apiKey) }
+      { [KEY_FIELDS[environment]]: hashKey(apiKey) }
     ));
 
   if (!project) return res.status(404).json({ message: "Project not found" });

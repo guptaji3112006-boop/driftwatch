@@ -23,7 +23,13 @@ router.post("/ingest/events", badKeyLimit, requireApiKey, projectLimit, async (r
       .json({ message: "method, path and a valid schema are required" });
   }
 
-  const outcome = await recordSchema({ projectId: req.projectId, method, path, schema });
+  const outcome = await recordSchema({
+    projectId: req.projectId,
+    environment: req.environment,
+    method,
+    path,
+    schema,
+  });
   res.status(outcome.result === "baseline saved" ? 201 : 200).json(outcome);
 });
 
@@ -31,7 +37,11 @@ const owner = [requireAuth, requireOwnProject];
 
 router.get("/drift-events", owner, async (req, res) => {
   // Alerts saved before versioning have no fingerprint and are left out
-  const filter = { projectId: req.projectId, fingerprint: { $exists: true } };
+  const filter = {
+    projectId: req.projectId,
+    environment: req.environment,
+    fingerprint: { $exists: true },
+  };
   res.json(await DriftEvent.find(filter).select("-observedSchemaJson").sort({ lastSeenAt: -1 }).limit(50));
 });
 
@@ -56,7 +66,12 @@ router.get("/versions", owner, async (req, res) => {
     return res.status(400).json({ message: "method and path are required" });
   }
 
-  const endpoint = await Endpoint.findOne({ projectId: req.projectId, method, path });
+  const endpoint = await Endpoint.findOne({
+    projectId: req.projectId,
+    environment: req.environment,
+    method,
+    path,
+  });
   const versions = endpoint
     ? await SchemaVersion.find({ endpointId: endpoint._id }).sort({ version: -1 }).limit(20)
     : [];

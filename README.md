@@ -13,7 +13,8 @@ Real-time API drift and unused endpoint monitor for Express apps.
 - Register and login, with hashed passwords and JWT
 - Projects with their own API keys and private data
 - Limits failed logins, new accounts and incoming events
-- Replace a leaked API key from the dashboard
+- Development, Staging and Production, each with its own API key, versions and alerts
+- Create or replace an API key from the dashboard
 
 ## Screenshots
 
@@ -58,7 +59,7 @@ npm run dev -w server
 npm run dev -w client
 ```
 
-Open http://localhost:5173, register, create a project and copy its API key.
+Open http://localhost:5173, register, create a project and copy its Production key. For another environment, select it and click **New key**. The key you put in your app decides which environment receives the data.
 
 `demo-api/.env`
 
@@ -96,11 +97,11 @@ npm test -w server
 
 ## Current limitations
 
-- One API key per project
+- One API key per environment
 - Each project accepts 600 ingestion requests a minute (each monitored call sends up to 2); extra data is dropped
 - Rate limits are kept in memory, so they reset on restart
 - No password reset or team roles
-- No separate environments or release-based approval yet
+- No release-based approval yet
 - The first response becomes version 1, so start with your API in its correct shape
 - A field that only sometimes appears raises an alert until you accept it once
 - Real IDs in mounted paths are recognised only if they look like numbers, UUIDs or MongoDB IDs; use the `normalizePath` option for others
@@ -110,4 +111,4 @@ npm test -w server
 
 ## Planned
 
-Environments, release-based approval of intentional changes, and a standalone Node.js agent.
+Release-based approval of intentional changes, and a standalone Node.js agent.

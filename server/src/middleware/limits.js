@@ -20,12 +20,12 @@ const badKeyLimit = rateLimit({
   message: { message: "Too many invalid API keys" },
 });
 
-// Each project gets its own allowance. Use after requireApiKey
+// Each environment of a project gets its own allowance. Use after requireApiKey
 const projectLimit = rateLimit({
   ...settings,
   windowMs: 60 * 1000,
   limit: Number(process.env.INGEST_LIMIT) || 600,
-  keyGenerator: (req) => String(req.projectId),
+  keyGenerator: (req) => `${req.projectId}:${req.environment}`,
   message: { message: "Project event limit reached" },
 });
 

@@ -42,8 +42,8 @@ async function getBaseline(projectId, endpointId, schema) {
 }
 
 // Compares a response with the approved version. It never changes that version
-async function recordSchema({ projectId, method, path, schema }) {
-  const route = { projectId, method, path };
+async function recordSchema({ projectId, environment, method, path, schema }) {
+  const route = { projectId, environment, method, path };
   const endpoint = await retryOnDuplicate(() =>
     Endpoint.findOneAndUpdate(route, { $setOnInsert: route }, { upsert: true, returnDocument: "after" })
   );

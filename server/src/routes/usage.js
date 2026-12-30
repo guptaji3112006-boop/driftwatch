@@ -13,7 +13,7 @@ router.post("/ingest/hits", badKeyLimit, requireApiKey, projectLimit, async (req
 
   const save = () =>
     Usage.updateOne(
-      { projectId: req.projectId, method, path },
+      { projectId: req.projectId, environment: req.environment, method, path },
       { $inc: { hits: 1 }, $set: { lastSeen: new Date() } },
       { upsert: true }
     );
@@ -28,7 +28,7 @@ router.post("/ingest/hits", badKeyLimit, requireApiKey, projectLimit, async (req
 
 router.get("/endpoints", requireAuth, requireOwnProject, async (req, res) => {
   const limit = (Number(process.env.UNUSED_AFTER_MINUTES) || 43200) * 60000;
-  const rows = await Usage.find({ projectId: req.projectId }).sort({ lastSeen: 1 }).lean();
+  const rows = await Usage.find({ projectId: req.projectId, environment: req.environment }).sort({ lastSeen: 1 }).lean();
 
   res.json(
     rows.map((row) => ({

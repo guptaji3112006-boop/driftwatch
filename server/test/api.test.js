@@ -238,3 +238,53 @@ test("works with data saved before versioning", async () => {
   assert.strictEqual(await t.send("number"), "baseline saved");
   assert.deepStrictEqual(await t.alerts(), []);
 });
+
+const migrate = require("../src/services/migrate");
+
+test("environments are separate and the key decides which one", async () => {
+  const user = await newUser("env@test.com");
+  const rotate = (environment) =>
+    call(`/projects/${user.projectId}/rotate-key?environment=${environment}`, { token: user.token, body: {} });
+  const dev = (await rotate("development")).data.apiKey;
+  const send = async (key, type) => (await call("/ingest/events", { key, body: event("/env", type) })).data.result;
+  const read = async (route, environment) =>
+    (await call(`/${route}?projectId=${user.projectId}&environment=${environment}`, { token: user.token })).data;
+
+  assert.strictEqual(await send(user.key, "number"), "baseline saved");
+  assert.strictEqual(await send(dev, "string"), "baseline saved");
+  assert.strictEqual(await send(dev, "number"), "differs from baseline");
+  assert.strictEqual(await send(user.key, "number"), "matches baseline");
+  assert.strictEqual((await read("drift-events", "development")).length, 1);
+  assert.strictEqual((await read("drift-events", "production")).length, 0);
+  assert.strictEqual((await read("drift-events", "staging")).length, 0);
+
+  await call("/ingest/hits", { key: dev, body: { method: "GET", path: "/env" } });
+  assert.strictEqual((await read("endpoints", "development")).length, 1);
+  assert.strictEqual((await read("endpoints", "production")).length, 0);
+
+  await rotate("development");
+  assert.strictEqual((await call("/ingest/events", { key: dev, body: event("/env", "number") })).status, 401);
+  assert.strictEqual(await send(user.key, "number"), "matches baseline");
+  assert.strictEqual((await rotate("nonsense")).status, 400);
+});
+
+test("moves data saved before environments into Production", async () => {
+  const user = await newUser("migrate@test.com");
+  const projectId = new mongoose.Types.ObjectId(user.projectId);
+  const route = { projectId, method: "GET", path: "/legacy" };
+  for (const model of [Endpoint, Usage]) {
+    await model.deleteMany({}); // recreate the state of an old database
+    await model.collection.createIndex({ projectId: 1, method: 1, path: 1 }, { unique: true });
+  }
+  await Endpoint.collection.insertOne({ ...route });
+  await Usage.collection.insertOne({ ...route, hits: 5, lastSeen: new Date() });
+
+  await migrate();
+  await migrate(); // running it again must be harmless
+
+  assert.strictEqual((await Usage.findOne(route)).environment, "production");
+  assert.strictEqual(await Endpoint.countDocuments({ ...route, environment: "production" }), 1);
+  // The old index is gone, so another environment can use the same route
+  await Usage.create({ ...route, environment: "development", hits: 1 });
+  await Endpoint.create({ ...route, environment: "development" });
+});

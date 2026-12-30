@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { environmentField } = require("../environments");
 
 // One alert per distinct difference from an approved version
 const driftEventSchema = new mongoose.Schema(
@@ -7,6 +8,7 @@ const driftEventSchema = new mongoose.Schema(
     endpointId: { type: mongoose.Schema.Types.ObjectId, ref: "Endpoint" },
     baseVersionId: { type: mongoose.Schema.Types.ObjectId, ref: "SchemaVersion" },
     fingerprint: String,
+    environment: environmentField,
     method: String,
     path: String,
     changes: [mongoose.Schema.Types.Mixed],
@@ -22,6 +24,6 @@ driftEventSchema.index(
   { endpointId: 1, baseVersionId: 1, fingerprint: 1 },
   { unique: true, partialFilterExpression: { fingerprint: { $exists: true } } }
 );
-driftEventSchema.index({ projectId: 1, lastSeenAt: -1 });
+driftEventSchema.index({ projectId: 1, environment: 1, lastSeenAt: -1 });
 
 module.exports = mongoose.model("DriftEvent", driftEventSchema);

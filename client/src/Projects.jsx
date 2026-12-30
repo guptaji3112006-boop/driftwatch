@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "./api.js";
 
-function Projects({ selected, onSelect }) {
+function Projects({ selected, onSelect, environment, onEnvironment }) {
   const [projects, setProjects] = useState([]);
   const [name, setName] = useState("");
   const [apiKey, setApiKey] = useState("");
@@ -33,6 +33,7 @@ function Projects({ selected, onSelect }) {
       setProjects((list) => [...list, data]);
       setApiKey(data.apiKey);
       onSelect(data._id);
+      onEnvironment("production"); // a new project's first key is for Production
       setName("");
     } catch {
       setError("Cannot reach the server");
@@ -42,11 +43,11 @@ function Projects({ selected, onSelect }) {
   }
 
   async function replaceKey() {
-    if (!window.confirm('Replace this key? Apps using the old key will stop sending data.')) return
+    if (!window.confirm(`Create a new ${environment} key? Any old ${environment} key will stop working.`)) return
     setError('')
     setApiKey('')
     try {
-      const res = await apiFetch(`/api/projects/${selected}/rotate-key`, { method: 'POST' })
+      const res = await apiFetch(`/api/projects/${selected}/rotate-key?environment=${environment}`, { method: 'POST' })
       const data = await res.json()
       if (!res.ok) return setError(data.message)
       setApiKey(data.apiKey)
@@ -77,7 +78,7 @@ function Projects({ selected, onSelect }) {
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
       {apiKey && (
         <div className="mt-3 rounded-lg bg-amber-100 p-3 text-sm text-amber-900">
-          <p>Copy this key now. It will not be shown again.</p>
+          <p>Copy this {environment} key now. It will not be shown again.</p>
           <code className="break-all">{apiKey}</code>
         </div>
       )}
@@ -100,8 +101,22 @@ function Projects({ selected, onSelect }) {
             ))}
           </select>
           <button type="button" onClick={replaceKey} className="rounded-lg border border-slate-300 px-3 py-2">
-            Replace API key
+            New {environment} key
           </button>
+          <label htmlFor="environment">Environment</label>
+          <select
+            id="environment"
+            className="rounded-lg border border-slate-300 px-3 py-2"
+            value={environment}
+            onChange={(e) => {
+              setApiKey("");
+              onEnvironment(e.target.value);
+            }}
+          >
+            <option value="development">Development</option>
+            <option value="staging">Staging</option>
+            <option value="production">Production</option>
+          </select>
         </div>
       )}
     </section>

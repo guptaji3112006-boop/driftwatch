@@ -42,10 +42,17 @@ function App() {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
   const [projectId, setProjectId] = useState("");
+  const [environment, setEnvironment] = useState("production");
 
   // Clear the old project's alerts as soon as another one is chosen
   const selectProject = useCallback((id) => {
     setProjectId(id);
+    setEvents([]);
+    setLoaded(false);
+  }, []);
+
+  const selectEnvironment = useCallback((name) => {
+    setEnvironment(name);
     setEvents([]);
     setLoaded(false);
   }, []);
@@ -55,7 +62,7 @@ function App() {
     let active = true;
 
     const load = () =>
-      apiFetch(`/api/drift-events?projectId=${projectId}`)
+      apiFetch(`/api/drift-events?projectId=${projectId}&environment=${environment}`)
         .then((res) => {
           if (!res.ok) throw new Error("Could not load events");
           return res.json();
@@ -74,7 +81,7 @@ function App() {
       active = false;
       clearInterval(timer);
     };
-  }, [projectId]);
+  }, [projectId, environment]);
 
   const stats = [
     [
@@ -174,8 +181,13 @@ function App() {
           </button>
         </section>
         
-        <Projects selected={projectId} onSelect={selectProject} />
-        <Endpoints key={projectId} projectId={projectId} />
+        <Projects
+          selected={projectId}
+          onSelect={selectProject}
+          environment={environment}
+          onEnvironment={selectEnvironment}
+        />
+        <Endpoints key={`${projectId}-${environment}`} projectId={projectId} environment={environment} />
 
         <main className="flex flex-col gap-4">
           {error && (
@@ -220,7 +232,7 @@ function App() {
                   </li>
                 ))}
               </ul>
-              <AlertReview alert={event} projectId={projectId} />
+              <AlertReview alert={event} projectId={projectId} environment={environment} />
             </article>
           ))}
 

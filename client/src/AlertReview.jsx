@@ -11,7 +11,7 @@ function lines(node, path = '$') {
   return [own, ...fields, ...lines(node.items, `${path}[]`)]
 }
 
-function AlertReview({ alert, projectId }) {
+function AlertReview({ alert, projectId, environment }) {
   const [versions, setVersions] = useState(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -31,7 +31,7 @@ function AlertReview({ alert, projectId }) {
 
   async function toggleHistory() {
     if (versions) return setVersions(null)
-    const query = new URLSearchParams({ projectId, method: alert.method, path: alert.path })
+    const query = new URLSearchParams({ projectId, environment, method: alert.method, path: alert.path })
     try {
       const res = await apiFetch(`/api/versions?${query}`)
       if (!res.ok) throw new Error()

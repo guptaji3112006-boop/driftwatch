@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "./api.js";
 
-function Endpoints({ projectId }) {
+function Endpoints({ projectId, environment }) {
   const [rows, setRows] = useState([]);
 
   useEffect(() => {
     if (!projectId) return;
 
     const load = () =>
-      apiFetch(`/api/endpoints?projectId=${projectId}`)
+      apiFetch(`/api/endpoints?projectId=${projectId}&environment=${environment}`)
         .then((res) => (res.ok ? res.json() : Promise.reject()))
         .then(setRows)
         .catch(() => {});
@@ -16,7 +16,7 @@ function Endpoints({ projectId }) {
     load();
     const timer = setInterval(load, 3000);
     return () => clearInterval(timer);
-  }, [projectId]);
+  }, [projectId, environment]);
 
   return (
     <section className="overflow-x-auto rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
