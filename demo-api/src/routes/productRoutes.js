@@ -3,25 +3,8 @@ const express = require("express");
 const router = express.Router();
 
 const products = [
-  {
-    id: 1,
-    name: "Laptop",
-    price: 499,
-  },
-  {
-    id: 2,
-    name: "Mobile",
-    price: 789,
-  },{
-    college:"bpit",
-    year:2,
-    name:"ratnesh",
-    age:78,
-  },{
-    id:4,
-    college:"bpit",
-    age:23
-  }
+  { id: 1, name: "Laptop", price: 499 },
+  { id: 2, name: "Mobile", price: 789 },
 ];
 
 router.get("/", (req, res) => {
