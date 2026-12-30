@@ -1,0 +1,7 @@
+{
+  "release": "v2",
+  "environment": "production",
+  "changes": [
+    { "endpoint": "GET /api/products/", "path": "$[].price", "from": "number", "to": "string" }
+  ]
+}

@@ -7,14 +7,16 @@ function observeRequest(req, res, { onEvent, normalizePath, release }) {
   const originalJson = res.json.bind(res);
 
   res.json = (body) => {
+    // Read this first: for a browser refresh, Express turns 200 into 304 while sending
+    const status = res.statusCode;
     const response = originalJson(body);
 
     try {
-      if (req.route && res.statusCode >= 200 && res.statusCode < 300) {
+      if (req.route && status >= 200 && status < 300) {
         const event = {
           method: req.method,
           path: routePath(req, normalizePath),
-          statusCode: res.statusCode,
+          statusCode: status,
           durationMs: Date.now() - start,
           release,
           schema: inferSchema(JSON.parse(JSON.stringify(body))),
