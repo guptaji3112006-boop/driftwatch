@@ -14,7 +14,7 @@ const products = [
     price: 789,
   },{
     college:"bpit",
-    year:"234",
+    year:2,
     name:"ratnesh",
     age:"75",
   }
