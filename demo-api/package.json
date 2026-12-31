@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "express": "^5.3.0",
-    "driftwatch-express": "*",
-    "dotenv": "^17.0.0"
+    "dotenv": "^17.0.0",
+    "@nonchalant/driftwatch-express": "^1.0.0"
   }
 }

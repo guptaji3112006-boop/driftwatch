@@ -1,14 +1,38 @@
 {
-  "name": "driftwatch-express",
+  "name": "@nonchalant/driftwatch-express",
   "version": "1.0.0",
+  "description": "Express middleware that reports API schema drift and route usage to DriftWatch",
   "main": "src/index.js",
+  "files": [
+    "src"
+  ],
   "scripts": {
     "test": "node --test"
   },
+  "license": "MIT",
+  "author": "Ratnesh Gupta",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/guptaji3112006-boop/driftwatch.git",
+    "directory": "packages/express"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "dependencies": {
-    "schema-engine": "*"
+    "@nonchalant/driftwatch-schema": "^1.0.0"
   },
   "peerDependencies": {
     "express": "^5.0.0"
-  }
+  },
+  "keywords": [
+    "express",
+    "api",
+    "schema",
+    "drift",
+    "monitoring"
+  ]
 }

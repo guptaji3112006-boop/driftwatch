@@ -1,16 +1,26 @@
 {
-  "name": "schema-engine",
+  "name": "@nonchalant/driftwatch-schema",
   "version": "1.0.0",
-  "description": "",
+  "description": "Infers and compares the structure of JSON responses",
   "main": "index.js",
+  "files": [
+    "index.js",
+    "src"
+  ],
   "scripts": {
     "test": "node --test"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "dependencies": {
-    "ajv": "^8.21.0"
+  "license": "MIT",
+  "author": "Ratnesh Gupta",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/guptaji3112006-boop/driftwatch.git",
+    "directory": "packages/schema-engine"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

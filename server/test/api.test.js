@@ -139,7 +139,7 @@ test("rejects a malformed nested schema", async () => {
 
 test("accepts schemas with empty arrays and dynamic keys", async () => {
   const user = await newUser("good@test.com");
-  const { inferSchema } = require("schema-engine");
+  const { inferSchema } = require("@nonchalant/driftwatch-schema");
   const schema = inferSchema({ list: [], mixed: [1, null], users: { "a@b.co": 1 } });
   const res = await call("/ingest/events", { key: user.key, body: { method: "GET", path: "/good", schema } });
   assert.strictEqual(res.status, 201);

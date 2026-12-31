@@ -1,6 +1,6 @@
 require("dotenv").config();
 const express = require("express");
-const { driftwatchMiddleware } = require("driftwatch-express");
+const { driftwatchMiddleware } = require("@nonchalant/driftwatch-express");
 const productRoutes = require("./routes/productRoutes");
 
 const app = express();

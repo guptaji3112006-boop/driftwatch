@@ -73,10 +73,12 @@ Then run `npm run dev -w demo-api` and open http://localhost:4000/api/products.
 
 ## Using the SDK
 
-The SDK is a local package in this repo (not published on npm).
+```bash
+npm install @nonchalant/driftwatch-express
+```
 
 ```js
-const { driftwatchMiddleware } = require("driftwatch-express");
+const { driftwatchMiddleware } = require("@nonchalant/driftwatch-express");
 
 app.use(
   driftwatchMiddleware({
@@ -91,8 +93,8 @@ Add it before your routes.
 ## Tests
 
 ```bash
-npm test -w schema-engine
-npm test -w driftwatch-express
+npm test -w @nonchalant/driftwatch-schema
+npm test -w @nonchalant/driftwatch-express
 npm test -w server
 ```
 

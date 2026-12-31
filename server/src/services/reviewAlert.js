@@ -1,4 +1,4 @@
-const { approveSchema } = require("schema-engine");
+const { approveSchema } = require("@nonchalant/driftwatch-schema");
 const SchemaVersion = require("../models/SchemaVersion");
 const EndpointBaseline = require("../models/EndpointBaseline");
 const DriftEvent = require("../models/DriftEvent");

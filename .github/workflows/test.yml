@@ -9,5 +9,5 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: npm test -w schema-engine -w driftwatch-express -w server
+      - run: npm test -w @nonchalant/driftwatch-schema -w @nonchalant/driftwatch-express -w server
       - run: npm run build -w client

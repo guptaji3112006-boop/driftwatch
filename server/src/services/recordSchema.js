@@ -1,4 +1,4 @@
-const { diffSchemas, fingerprintSchema } = require("schema-engine");
+const { diffSchemas, fingerprintSchema } = require("@nonchalant/driftwatch-schema");
 const Endpoint = require("../models/Endpoint");
 const SchemaVersion = require("../models/SchemaVersion");
 const EndpointBaseline = require("../models/EndpointBaseline");

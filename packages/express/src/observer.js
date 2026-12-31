@@ -1,4 +1,4 @@
-const { inferSchema } = require("schema-engine");
+const { inferSchema } = require("@nonchalant/driftwatch-schema");
 const { routePath } = require("./routePath");
 
  
