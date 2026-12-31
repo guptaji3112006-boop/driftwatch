@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import App from './App.jsx'
+import App from './App.jsx';
+import Landing from './pages/Landing.jsx'
 import { apiFetch } from './api.js'
 
 const input = 'w-full rounded-lg border border-slate-300 px-3 py-2'
 
 function Root() {
   const [token, setToken] = useState(localStorage.getItem('token'))
-  const [mode, setMode] = useState('login')
+  const [mode, setMode] = useState(null) // null shows the landing page
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -32,6 +33,7 @@ function Root() {
   function logout() {
     localStorage.removeItem('token')
     setToken(null)
+    setMode(null);
   }
 
   if (token) {
@@ -45,17 +47,34 @@ function Root() {
     )
   }
 
+  function show(next) {
+    setError('')
+    setPassword('')
+    setMode(next)
+  }
+
+  if (!mode) {
+    return <Landing onLogin={() => show('login')} onRegister={() => show('register')} />
+  }
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 p-4">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-3 rounded-xl bg-white p-6 shadow-sm">
-        <h1 className="text-2xl font-bold">DriftWatch</h1>
-        <input className={input} type="email" placeholder="Email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input className={input} type="password" placeholder="Password (8+ characters)" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <button className="w-full rounded-lg bg-indigo-600 py-2 text-white">
+    <main className="flex min-h-screen items-center justify-center bg-slate-900 p-4" style={{ fontFamily: '"Instrument Sans", sans-serif' }}>
+      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-xl bg-white p-8 text-slate-900 shadow-xl">
+        <button type="button" className="text-sm text-slate-500" onClick={() => show(null)}>← Back</button>
+        <h1 className="text-2xl font-bold">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
+        <label className="block text-sm">
+          Email
+          <input className={input} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        </label>
+        <label className="block text-sm">
+          Password
+          <input className={input} type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder="8+ characters" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
+        </label>
+        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        <button className="w-full rounded-lg bg-indigo-600 py-2 font-semibold text-white">
           {mode === 'login' ? 'Log in' : 'Register'}
         </button>
-        <button type="button" className="w-full text-sm text-indigo-600" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError('') }}>
+        <button type="button" className="w-full text-sm text-indigo-600" onClick={() => show(mode === 'login' ? 'register' : 'login')}>
           {mode === 'login' ? 'Create an account' : 'I already have an account'}
         </button>
       </form>
