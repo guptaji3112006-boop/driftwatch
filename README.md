@@ -114,6 +114,8 @@ Every change in a response must be declared exactly, or nothing is accepted and 
 
 ## Current limitations
 
+- The SDK retries for about two minutes; events still waiting are lost if your app restarts
+
 - One API key per environment
 - Each project accepts 600 ingestion requests a minute (each monitored call sends up to 2); extra data is dropped
 - Rate limits are kept in memory, so they reset on restart

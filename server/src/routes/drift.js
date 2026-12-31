@@ -10,9 +10,10 @@ const isValidSchema = require("../services/validateSchema");
 const requireAuth = require("../middleware/auth");
 const { requireApiKey } = require("../middleware/apiKey");
 const { badKeyLimit, projectLimit } = require("../middleware/limits");
+const ignoreRepeats = require("../middleware/ignoreRepeats");
 const requireOwnProject = require("../middleware/ownProject");
 
-router.post("/ingest/events", badKeyLimit, requireApiKey, projectLimit, async (req, res) => {
+router.post("/ingest/events", badKeyLimit, requireApiKey, projectLimit, ignoreRepeats, async (req, res) => {
   const { method, path, schema, release } = req.body || {};
   if (
     typeof method !== "string" ||

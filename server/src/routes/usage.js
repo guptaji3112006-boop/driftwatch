@@ -3,9 +3,10 @@ const Usage = require("../models/Usage");
 const requireAuth = require("../middleware/auth");
 const { requireApiKey } = require("../middleware/apiKey");
 const { badKeyLimit, projectLimit } = require("../middleware/limits");
+const ignoreRepeats = require("../middleware/ignoreRepeats");
 const requireOwnProject = require("../middleware/ownProject");
 
-router.post("/ingest/hits", badKeyLimit, requireApiKey, projectLimit, async (req, res) => {
+router.post("/ingest/hits", badKeyLimit, requireApiKey, projectLimit, ignoreRepeats, async (req, res) => {
   const { method, path } = req.body || {};
   if (typeof method !== "string" || typeof path !== "string") {
     return res.status(400).json({ message: "method and path are required" });

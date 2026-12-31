@@ -41,3 +41,75 @@ test("names array routes and allows custom naming", () => {
   const normalize = (p) => p.replace("/shops/acme", "/shops/:shop");
   assert.strictEqual(routePath({ baseUrl: "/shops/acme", route: { path: "/" } }, normalize), "/shops/:shop/");
 });
+
+const { createTransport } = require("./src/transport");
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// A fake DriftWatch server that answers with each status in turn, then 200
+async function fakeServer(statuses = []) {
+  const received = [];
+  const app = express();
+  app.post("/events", express.json(), (req, res) => {
+    received.push(req.body);
+    res.sendStatus(statuses.shift() || 200);
+  });
+  const server = app.listen(0);
+  await new Promise((resolve) => server.once("listening", resolve));
+  return { received, server, endpoint: `http://localhost:${server.address().port}/events` };
+}
+
+const quick = { retryDelays: [10, 10, 10] };
+
+test("retries a failing server with the same event ID", async () => {
+  const fake = await fakeServer([503, 429]);
+  createTransport({ ...quick, endpoint: fake.endpoint }).send({ n: 1 });
+  await wait(300);
+  fake.server.close();
+
+  assert.strictEqual(fake.received.length, 3);
+  assert.strictEqual(new Set(fake.received.map((e) => e.eventId)).size, 1);
+});
+
+test("does not retry a wrong key", async () => {
+  const fake = await fakeServer([401, 401]);
+  const errors = [];
+  createTransport({ ...quick, endpoint: fake.endpoint, onError: (e) => errors.push(e.message) }).send({});
+  await wait(200);
+  fake.server.close();
+
+  assert.strictEqual(fake.received.length, 1);
+  assert.deepStrictEqual(errors, ["DriftWatch replied 401"]);
+});
+
+test("gives up after a slow server keeps timing out, without blocking the caller", async () => {
+  const server = require("node:http").createServer(() => {}); // never answers
+  await new Promise((resolve) => server.listen(0, resolve));
+  const errors = [];
+  const transport = createTransport({
+    endpoint: `http://localhost:${server.address().port}`,
+    timeoutMs: 30,
+    retryDelays: [10],
+    onError: (e) => errors.push(e),
+  });
+
+  const start = Date.now();
+  transport.send({});
+  assert.ok(Date.now() - start < 20);
+  await wait(300);
+  server.closeAllConnections();
+  server.close();
+  assert.strictEqual(errors.length, 1);
+});
+
+test("drops the oldest events when the queue is full", async () => {
+  const fake = await fakeServer();
+  const errors = [];
+  const transport = createTransport({ endpoint: fake.endpoint, maxQueue: 2, onError: (e) => errors.push(e) });
+  for (let n = 1; n <= 10; n++) transport.send({ n });
+  await wait(300);
+  fake.server.close();
+
+  // Four were already being sent, two waited, and four were dropped
+  assert.deepStrictEqual(fake.received.map((e) => e.n).sort((a, b) => a - b), [1, 2, 3, 4, 9, 10]);
+  assert.strictEqual(errors.length, 4);
+});

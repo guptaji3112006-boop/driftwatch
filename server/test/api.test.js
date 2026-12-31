@@ -15,6 +15,7 @@ const SchemaVersion = require("../src/models/SchemaVersion");
 const EndpointBaseline = require("../src/models/EndpointBaseline");
 const User = require("../src/models/User");
 const Release = require("../src/models/Release");
+const ReceivedEvent = require("../src/models/ReceivedEvent");
 
 let mongo;
 let server;
@@ -23,7 +24,7 @@ let base;
 before(async () => {
   mongo = await MongoMemoryServer.create();
   await mongoose.connect(mongo.getUri());
-  await Promise.all([Endpoint, Usage, User, DriftEvent, SchemaVersion, EndpointBaseline, Release].map((model) => model.init())); // build unique indexes
+  await Promise.all([Endpoint, Usage, User, DriftEvent, SchemaVersion, EndpointBaseline, Release, ReceivedEvent].map((model) => model.init())); // build unique indexes
   server = app.listen(0);
   base = `http://localhost:${server.address().port}/api`;
 });
@@ -375,4 +376,29 @@ test("an accept that stopped midway can be retried", async () => {
 
   assert.strictEqual((await t.review(alert._id, "accept")).status, 409);
   assert.strictEqual(await t.send("string"), "matches baseline");
+});
+
+test("a retried event is counted once, even when the retries arrive together", async () => {
+  const user = await newUser("repeat@test.com");
+  const body = { method: "GET", path: "/repeat", eventId: "same-id" };
+  const results = await Promise.all(
+    Array.from({ length: 5 }, () => call("/ingest/hits", { key: user.key, body }))
+  );
+
+  assert.ok(results.every((r) => r.status < 300));
+  assert.strictEqual((await Usage.findOne({ projectId: user.projectId })).hits, 1);
+});
+
+test("a failed event can be retried with the same ID", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const user = await newUser("again@test.com");
+  const body = { method: "GET", path: "/again", eventId: "retry-id" };
+  const broken = t.mock.method(Usage, "updateOne", async () => {
+    throw new Error("database down");
+  });
+  assert.strictEqual((await call("/ingest/hits", { key: user.key, body })).status, 500);
+  broken.mock.restore();
+  await new Promise((resolve) => setTimeout(resolve, 100));
+
+  assert.strictEqual((await call("/ingest/hits", { key: user.key, body })).status, 204);
 });
