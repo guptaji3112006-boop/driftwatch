@@ -6,6 +6,7 @@ const mongoose = require("mongoose");
 const driftRoutes = require("./routes/drift");
 const usageRoutes = require("./routes/usage");
 const authRoutes = require("./routes/auth");
+const passwordResetRoutes = require("./routes/passwordReset");
 const projectRoutes = require("./routes/projects");
 const releaseRoutes = require("./routes/releases");
 const authLimit = require("./middleware/authLimit");
@@ -24,6 +25,7 @@ app.get("/health", (req, res) => {
 
 app.use(express.static(path.join(__dirname, "../../client/dist")));
 app.use("/api/auth", authLimit, authRoutes);
+app.use("/api/auth", passwordResetRoutes);
 app.use("/api", driftRoutes);
 app.use("/api", usageRoutes);
 app.use("/api", projectRoutes);

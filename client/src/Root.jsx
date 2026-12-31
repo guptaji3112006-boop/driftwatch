@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import App from './App.jsx';
 import Landing from './pages/Landing.jsx'
+import PasswordReset from './pages/PasswordReset.jsx'
 import { apiFetch } from './api.js'
 
 const input = 'w-full rounded-lg border border-slate-300 px-3 py-2'
@@ -11,6 +12,8 @@ function Root() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  // The emailed link ends with #reset=<token>
+  const [resetToken, setResetToken] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('reset'))
 
   async function submit(e) {
     e.preventDefault()
@@ -36,6 +39,16 @@ function Root() {
     setMode(null);
   }
 
+  function backToLogin() {
+    window.history.replaceState(null, '', '/')
+    localStorage.removeItem('token')
+    setResetToken(null)
+    setToken(null)
+    show('login')
+  }
+
+  if (resetToken) return <PasswordReset token={resetToken} onBack={backToLogin} />
+
   if (token) {
     return (
       <>
@@ -52,6 +65,8 @@ function Root() {
     setPassword('')
     setMode(next)
   }
+
+  if (mode === 'forgot') return <PasswordReset onBack={() => show('login')} />
 
   if (!mode) {
     return <Landing onLogin={() => show('login')} onRegister={() => show('register')} />
@@ -70,6 +85,11 @@ function Root() {
           Password
           <input className={input} type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder="8+ characters" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
+        {mode === 'login' && (
+          <button type="button" className="text-sm text-indigo-600" onClick={() => show('forgot')}>
+            Forgot password?
+          </button>
+        )}
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         <button className="w-full rounded-lg bg-indigo-600 py-2 font-semibold text-white">
           {mode === 'login' ? 'Log in' : 'Register'}
