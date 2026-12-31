@@ -50,14 +50,7 @@ function Root() {
   if (resetToken) return <PasswordReset token={resetToken} onBack={backToLogin} />
 
   if (token) {
-    return (
-      <>
-        <button onClick={logout} className="fixed right-4 bottom-4 rounded-lg bg-slate-800 px-4 py-2 text-sm text-white">
-          Log out
-        </button>
-        <App />
-      </>
-    )
+    return <App onLogout={logout} />
   }
 
   function show(next) {

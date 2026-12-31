@@ -6,7 +6,7 @@ import Changes from "./pages/Changes.jsx";
 import Endpoints from "./Endpoints.jsx";
 import { apiFetch } from "./api.js";
 
-function App() {
+function App({ onLogout }) {
   const [projectId, setProjectId] = useState("");
   const [environment, setEnvironment] = useState("production");
   const [events, setEvents] = useState([]);
@@ -70,6 +70,7 @@ function App() {
               onProject={selectProject}
               onEnvironment={selectEnvironment}
               error={error}
+              onLogout={onLogout}
             />
           }
         >

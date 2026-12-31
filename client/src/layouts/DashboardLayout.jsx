@@ -16,6 +16,7 @@ function DashboardLayout({
   onProject,
   onEnvironment,
   error,
+  onLogout,
 }) {
   const [projects, setProjects] = useState([]);
   const { pathname } = useLocation();
@@ -46,6 +47,13 @@ function DashboardLayout({
             </NavLink>
           ))}
         </nav>
+        <button
+          type="button"
+          onClick={onLogout}
+          className="mt-4 rounded-lg border border-slate-400 px-3 py-2 text-sm hover:bg-slate-800 md:w-full"
+        >
+          Log out
+        </button>
       </aside>
 
       <div className="min-w-0 flex-1">
