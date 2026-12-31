@@ -13,8 +13,10 @@ const claim = (id, projectId, status) =>
 
 const rejectAlert = (id, projectId) => claim(id, projectId, "rejected");
 
+// The alert is marked accepted last. If the server stops midway it stays open,
+// and accepting again repairs the baseline
 async function acceptAlert(id, projectId, release) {
-  const alert = await claim(id, projectId, "accepted");
+  const alert = await DriftEvent.findOne({ _id: id, projectId, status: "open", fingerprint: { $exists: true } });
   if (!alert) return null;
 
   const { endpointId, baseVersionId } = alert;
@@ -37,20 +39,17 @@ async function acceptAlert(id, projectId, release) {
       release,
     });
     await point(version._id);
-    if (release) await DriftEvent.updateOne({ _id: alert._id }, { release });
+    await DriftEvent.updateOne({ _id: alert._id }, { status: "accepted", release });
     // Other alerts were compared with the old version
-    await supersede({ endpointId, baseVersionId, status: "open" });
+    await supersede({ endpointId, baseVersionId, status: "open", _id: { $ne: alert._id } });
     return { version: version.version };
   } catch (error) {
-    if (error.code !== 11000) {
-      await DriftEvent.updateOne({ _id: alert._id }, { status: "open" });
-      throw error;
-    }
+    if (error.code !== 11000) throw error;
     // Another alert created this version number first
     const base = await SchemaVersion.findById(baseVersionId);
     const winner = await SchemaVersion.findOne({ endpointId, version: base.version + 1 });
     await point(winner._id);
-    await supersede({ _id: alert._id });
+    await supersede({ _id: alert._id, status: "open" });
     return { conflict: true };
   }
 }

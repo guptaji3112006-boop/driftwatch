@@ -129,4 +129,4 @@ Every change in a response must be declared exactly, or nothing is accepted and 
 
 ## Planned
 
-Release-based approval of intentional changes, and a standalone Node.js agent.
+Deployment verification and rollback for releases, password reset, and a standalone Node.js agent.

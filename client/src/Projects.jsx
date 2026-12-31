@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "./api.js";
 
-function Projects({ selected, onSelect, environment, onEnvironment }) {
+function Projects({ selected, onSelect, environment, onEnvironment, onList }) {
   const [projects, setProjects] = useState([]);
   const [name, setName] = useState("");
   const [apiKey, setApiKey] = useState("");
   const [releaseKey, setReleaseKey] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => onList(projects), [projects, onList]);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {

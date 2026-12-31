@@ -8,7 +8,6 @@ function createTransport({ endpoint, apiKey, onError } = {}) {
         body: JSON.stringify(data),
         signal: AbortSignal.timeout(3000),
       });
-      console.log("DriftWatch reply:", url, res.status, await res.clone().text());
       if (!res.ok) throw new Error(`DriftWatch replied ${res.status}`);
     } catch (error) {
       if (onError) onError(error);

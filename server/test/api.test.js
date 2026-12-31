@@ -357,3 +357,22 @@ test("many requests of a declared change create one version", async () => {
   await Promise.all(Array.from({ length: 10 }, () => t.sendAs("v2", price("string"))));
   assert.strictEqual((await t.versions()).length, 2);
 });
+
+test("an accept that stopped midway can be retried", async () => {
+  const t = await setup("crash@test.com");
+  await t.send("number");
+  await t.send("string");
+  const [alert] = await t.alerts();
+  // The server stopped after saving version 2 but before moving the baseline
+  const first = await SchemaVersion.findOne({ projectId: t.projectId });
+  await SchemaVersion.create({
+    projectId: t.projectId,
+    endpointId: first.endpointId,
+    version: 2,
+    schemaJson: JSON.stringify(event("/review", "string").schema),
+    source: "accepted",
+  });
+
+  assert.strictEqual((await t.review(alert._id, "accept")).status, 409);
+  assert.strictEqual(await t.send("string"), "matches baseline");
+});

@@ -21,5 +21,9 @@ app.use("/api", driftRoutes);
 app.use("/api", usageRoutes);
 app.use("/api", projectRoutes);
 app.use("/api", releaseRoutes);
+// Lets a refresh on a dashboard page such as /changes load the app
+app.get(/^\/(?!api\/).*/, (req, res, next) => {
+  res.sendFile(path.join(__dirname, "../../client/dist/index.html"), (error) => error && next());
+});
 
 module.exports = app;
