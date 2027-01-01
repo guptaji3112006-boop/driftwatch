@@ -1,6 +1,6 @@
 {
   "name": "@nonchalant/driftwatch-express",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Express middleware that reports API schema drift and route usage to DriftWatch",
   "main": "src/index.js",
   "files": [

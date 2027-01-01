@@ -113,3 +113,31 @@ test("drops the oldest events when the queue is full", async () => {
   assert.deepStrictEqual(fake.received.map((e) => e.n).sort((a, b) => a - b), [1, 2, 3, 4, 9, 10]);
   assert.strictEqual(errors.length, 4);
 });
+
+test("flush delivers waiting events before shutdown, and stats report it", async () => {
+  let calls = 0;
+  const server = require("http").createServer((req, res) => {
+    req.resume();
+    res.statusCode = ++calls === 1 ? 503 : 200; // fails once, then recovers
+    res.end();
+  });
+  await new Promise((resolve) => server.listen(0, resolve));
+  const transport = createTransport({ endpoint: `http://localhost:${server.address().port}`, retryDelays: [60000] });
+
+  transport.send({});
+  await wait(200); // now waiting a full minute to retry
+  assert.strictEqual(transport.stats().queued, 1);
+  assert.strictEqual(await transport.flush(2000), true);
+
+  const { sent, failed, queued, lastSuccessAt } = transport.stats();
+  assert.deepStrictEqual([sent, failed, queued, Boolean(lastSuccessAt)], [1, 0, 0, true]);
+  server.closeAllConnections();
+  server.close();
+});
+
+test("flush gives up after its time limit", async () => {
+  const transport = createTransport({ endpoint: "http://localhost:1", retryDelays: [60000] });
+  transport.send({});
+  assert.strictEqual(await transport.flush(200), false);
+  assert.strictEqual(transport.stats().queued, 1);
+});

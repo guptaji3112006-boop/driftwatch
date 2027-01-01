@@ -18,8 +18,11 @@ function createTransport({
   let bytes = 0;
   let active = 0;
   let paused = false;
+  let timer;
+  const counts = { sent: 0, failed: 0, dropped: 0, lastSuccessAt: null, lastError: null };
 
   const report = (error) => {
+    counts.lastError = error.message;
     try {
       if (onError) onError(error);
     } catch {
@@ -31,6 +34,7 @@ function createTransport({
   function trim() {
     while (queue.length > maxQueue || bytes > maxBytes) {
       bytes -= queue.shift().body.length;
+      counts.dropped += 1;
       report(new Error("DriftWatch queue is full, so an old event was dropped"));
     }
   }
@@ -44,7 +48,11 @@ function createTransport({
         signal: AbortSignal.timeout(timeoutMs),
       });
       await res.arrayBuffer(); // frees the connection
-      if (res.ok) return;
+      if (res.ok) {
+        counts.sent += 1;
+        counts.lastSuccessAt = new Date().toISOString();
+        return;
+      }
 
       const error = new Error(`DriftWatch replied ${res.status}`);
       // A wrong key or bad event will not succeed later
@@ -52,7 +60,11 @@ function createTransport({
       throw error;
     } catch (error) {
       const delay = retryDelays[item.attempts];
-      if (error.permanent || delay === undefined) return report(error);
+      counts.lastError = error.message;
+      if (error.permanent || delay === undefined) {
+        counts.failed += 1;
+        return report(error);
+      }
 
       item.attempts += 1;
       queue.unshift(item);
@@ -65,10 +77,14 @@ function createTransport({
   function pause(delay) {
     if (paused) return;
     paused = true;
-    setTimeout(() => {
-      paused = false;
-      run();
-    }, delay).unref(); // never keeps the app running by itself
+    timer = setTimeout(resume, delay);
+    timer.unref(); // never keeps the app running by itself
+  }
+
+  function resume() {
+    clearTimeout(timer);
+    paused = false;
+    run();
   }
 
   function run() {
@@ -93,7 +109,23 @@ function createTransport({
     run();
   }
 
-  return { send };
+  const stats = () => ({ ...counts, queued: queue.length, sending: active });
+
+  // Call before your app exits. Resolves true if nothing is left to send
+  function flush(limitMs = 5000) {
+    const deadline = Date.now() + limitMs;
+    resume(); // retry now instead of waiting
+    return new Promise((resolve) => {
+      const check = () => {
+        const empty = !queue.length && !active;
+        if (empty || Date.now() >= deadline) return resolve(empty);
+        setTimeout(check, 20);
+      };
+      check();
+    });
+  }
+
+  return { send, flush, stats };
 }
 
 module.exports = { createTransport };

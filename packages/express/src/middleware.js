@@ -6,7 +6,7 @@ function driftwatchMiddleware(options = {}) {
   const transport = createTransport(options);
   const hitsUrl = options.endpoint?.replace(/\/events$/, "/hits");
 
-  return (req, res, next) => {
+  const middleware = (req, res, next) => {
     observeRequest(req, res, { onEvent: transport.send,
       normalizePath: options.normalizePath,
       release: options.release,
@@ -17,6 +17,9 @@ function driftwatchMiddleware(options = {}) {
     });
     next();
   };
+  middleware.flush = transport.flush;
+  middleware.stats = transport.stats;
+  return middleware;
 }
 
 module.exports = { driftwatchMiddleware };

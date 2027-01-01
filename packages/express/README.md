@@ -31,4 +31,25 @@ app.use(
 
 Route names, field names and types, status codes and timing. Response values are not sent. Field names that look like emails or IDs become `*`, but other data used as field names is still sent.
 
-Only successful `res.json` responses are checked for drift. Events waiting to be sent are lost if your app restarts.
+Only successful `res.json` responses are checked for drift.
+
+## Shutdown and monitoring (1.1.0)
+
+Keep a reference to the middleware, and send waiting events before your app exits:
+
+```js
+const driftwatch = driftwatchMiddleware({ endpoint, apiKey });
+app.use(driftwatch);
+const server = app.listen(3000);
+
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.once(signal, () => {
+    server.close(async () => {
+      await driftwatch.flush(5000);
+      process.exit(0);
+    });
+  });
+}
+```
+
+`driftwatch.stats()` returns `sent`, `failed`, `dropped`, `queued`, `sending`, `lastSuccessAt` and `lastError`. Events are kept in memory, so a crash or forced kill still loses them.
