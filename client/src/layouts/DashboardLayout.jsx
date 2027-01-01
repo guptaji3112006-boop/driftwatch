@@ -8,6 +8,7 @@ const links = [
   ["/changes", "Schema changes"],
   ["/endpoints", "Endpoints"],
   ["/setup", "Setup and API keys"],
+  ["/help", "Help"],
 ];
 
 function DashboardLayout({
