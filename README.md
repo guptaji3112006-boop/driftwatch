@@ -119,6 +119,14 @@ node scripts/register-release.js drift.json
 
 Every change in a response must be declared exactly, or nothing is accepted and you get an alert.
 
+A declared change is accepted only after 3 matching responses from that release (set `RELEASE_MIN_SAMPLES` to change this). To also require a successful deployment, add `"confirm": true` to your release file, then call this after your health checks pass:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri "$env:DRIFTWATCH_SERVER/api/releases/deployed" `
+  -Headers @{ "x-api-key" = $env:DRIFTWATCH_RELEASE_KEY } `
+  -ContentType "application/json" -Body '{"release":"v2","environment":"production"}'
+```
+
 ## Current limitations
 
 - The SDK retries for about two minutes; events still waiting are lost if your app restarts

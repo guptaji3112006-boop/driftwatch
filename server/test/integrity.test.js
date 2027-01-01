@@ -134,3 +134,24 @@ test("an event interrupted by a crash is processed on retry", async () => {
   await ReceivedEvent.updateOne({ projectId }, { claimedAt: new Date(Date.now() - 60000) });
   assert.strictEqual(await deliver(), "processed");
 });
+
+test("a declared change needs several matching responses, and a deploy signal if asked", async () => {
+  const { verifyDeployment } = require("../src/services/releaseAccept");
+  const run = async (confirm) => {
+    const input = { projectId: new mongoose.Types.ObjectId(), environment: "production", method: "GET", path: "/a" };
+    const { projectId, environment } = input;
+    const change = { endpoint: "GET /a", path: "$.id", from: "number", to: "string" };
+    await Release.create({ projectId, environment, name: "v2.1", changes: [change], requireDeploy: confirm });
+    await recordSchema({ ...input, schema: shape("number") });
+    const send = async () => (await recordSchema({ ...input, schema: shape("string"), release: "v2.1" })).result;
+    return { projectId, environment, send, results: [await send(), await send(), await send()] };
+  };
+
+  const plain = await run(false);
+  assert.deepStrictEqual(plain.results, ["differs from baseline", "differs from baseline", "accepted by release"]);
+
+  const gated = await run(true);
+  assert.strictEqual(gated.results[2], "differs from baseline");
+  assert.deepStrictEqual(await verifyDeployment(gated.projectId, gated.environment, "v2.1"), { accepted: 1 });
+  assert.strictEqual(await gated.send(), "matches baseline");
+});

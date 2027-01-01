@@ -5,6 +5,7 @@ const { MongoMemoryReplSet } = require("mongodb-memory-server");
 
 // Uses a temporary database, never your real one
 process.env.JWT_SECRET = "test-secret";
+process.env.RELEASE_MIN_SAMPLES = "1"; // the default of 3 is tested in integrity.test.js
 process.env.REGISTER_LIMIT = "1000"; // these tests create many accounts
 
 const app = require("../src/app");

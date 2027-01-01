@@ -7,6 +7,8 @@ const releaseSchema = new mongoose.Schema(
     environment: { type: String, required: true },
     name: { type: String, required: true },
     changes: [mongoose.Schema.Types.Mixed],
+    requireDeploy: Boolean, // also wait for the deploy signal
+    deployedAt: Date,
   },
   { timestamps: true }
 );
