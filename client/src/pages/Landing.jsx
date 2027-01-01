@@ -15,6 +15,7 @@ import {
   Rows,
   Security,
 } from "./PublicPages.jsx";
+import { Privacy, Terms } from "./Legal.jsx";
 
 const pages = [
   ["/", "Home"],
@@ -205,11 +206,13 @@ function Landing({ onLogin, onRegister }) {
             <Route path="/security" element={<Security />} />
             <Route path="/docs" element={<Docs />} />
             <Route path="/changelog" element={<Changelog />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
             <Route path="*" element={<Home onRegister={onRegister} />} />
           </Routes>
         </main>
         <footer className="border-t border-slate-200 bg-white py-8 text-center text-sm text-slate-500">
-          DriftWatch, 2026.{" "}
+          DriftWatch, 2026. <a className="underline" href="/privacy">Privacy</a>{" "}<a className="underline" href="/terms">Terms</a>{" "}
           {/* <a
             className="underline"
             href="https://github.com/guptaji3112006-boop/driftwatch"
