@@ -10,11 +10,13 @@ const passwordResetRoutes = require("./routes/passwordReset");
 const projectRoutes = require("./routes/projects");
 const releaseRoutes = require("./routes/releases");
 const authLimit = require("./middleware/authLimit");
+const requestLog = require("./middleware/requestLog");
 
 const app = express();
 app.set("trust proxy", 1); // needed for the login limit on Render
 // The dashboard is served from this same address, so no other website needs access
 app.use(helmet());
+app.use(requestLog);
 app.use(express.json({ limit: "200kb" }));
 
 // For Render and uptime monitors: healthy only while the database is connected
@@ -43,7 +45,7 @@ app.use((error, req, res, next) => {
 
   const status = error.status >= 400 && error.status < 500 ? error.status : 500;
   // Details stay in the server log
-  if (status === 500) console.error(`${req.method} ${req.path} failed:`, error);
+  if (status === 500) console.error(`${req.method} ${req.path} failed (request ${req.id}):`, error);
 
   const messages = { 400: "Invalid request", 413: "Request is too large", 500: "Something went wrong" };
   res.status(status).json({ message: messages[status] || "Request failed" });
