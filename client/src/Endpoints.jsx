@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { apiFetch } from "./api.js";
 
 function Endpoints({ projectId, environment }) {
@@ -46,7 +47,12 @@ function Endpoints({ projectId, environment }) {
           {rows.map((row) => (
             <tr key={row._id}>
               <td className="py-2 font-mono">
-                {row.method} {row.path}
+                <Link
+                  className="text-indigo-700 hover:underline"
+                  to={`/endpoint?${new URLSearchParams({ method: row.method, path: row.path })}`}
+                >
+                  {row.method} {row.path}
+                </Link>
               </td>
               <td>{row.hits}</td>
               <td>{new Date(row.lastSeen).toLocaleString()}</td>

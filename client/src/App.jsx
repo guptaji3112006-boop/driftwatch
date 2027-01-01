@@ -5,6 +5,7 @@ import Overview from "./pages/Overview.jsx";
 import Changes from "./pages/Changes.jsx";
 import Endpoints from "./Endpoints.jsx";
 import Help from "./pages/Help.jsx";
+import EndpointDetail from "./pages/EndpointDetail.jsx";
 import { apiFetch } from "./api.js";
 
 function App({ onLogout }) {
@@ -90,6 +91,7 @@ function App({ onLogout }) {
            
           <Route path="setup" element={null} />
           <Route path="help" element={<Help {...data} />} />
+          <Route path="endpoint" element={<EndpointDetail projectId={projectId} environment={environment} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
