@@ -58,4 +58,23 @@ function diffSchemas(approved, observed, path = "$", changes = []) {
   return changes;
 }
 
-module.exports = { diffSchemas };
+// Fields that became required or optional. Reported for review only: becoming
+// required is safe, so it never raises an alert by itself
+function requirementChanges(approved, observed, path = "$", out = []) {
+  if (approved?.properties && observed?.properties) {
+    for (const [key, old] of Object.entries(approved.properties)) {
+      const now = observed.properties[key];
+      if (!now) continue;
+      const at = `${path}.${key}`;
+      if (old.optional && !now.optional) out.push({ path: at, change: "became_required" });
+      if (!old.optional && now.optional) out.push({ path: at, change: "became_optional" });
+      requirementChanges(old, now, at, out);
+    }
+  }
+  if (approved?.items?.type && observed?.items?.type) {
+    requirementChanges(approved.items, observed.items, `${path}[]`, out);
+  }
+  return out;
+}
+
+module.exports = { diffSchemas, requirementChanges };

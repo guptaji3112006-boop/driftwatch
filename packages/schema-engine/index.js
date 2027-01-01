@@ -5,11 +5,12 @@ const { fingerprintSchema } = require("./src/fingerprint");
 
 const { learn } = require("./src/learn");
 
-const { diffSchemas } = require("./src/diff");
+const { diffSchemas, requirementChanges } = require("./src/diff");
 const { approveSchema } = require("./src/approve");
 
 module.exports = {
   diffSchemas,
+  requirementChanges,
   approveSchema,
   learn,
   inferSchema,

@@ -25,7 +25,8 @@ function approveSchema(approved, observed) {
 
       // A missing field stays known but optional, so it can come back quietly
       if (!now) node.properties[key] = { ...old, optional: true };
-      else node.properties[key] = old ? approveSchema(old, now) : now;
+      // A field new in the accepted response was missing before, so it stays optional
+      else node.properties[key] = old ? approveSchema(old, now) : { ...now, optional: true };
     }
   } else if (allows("object") && (approved.properties || observed.properties)) {
     node.properties = observed.properties || approved.properties;

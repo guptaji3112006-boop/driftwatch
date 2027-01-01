@@ -109,3 +109,88 @@ test("type changes are detected exactly", () => {
   assert.deepStrictEqual(found([1, null], [2]), []);
   assert.deepStrictEqual(found({ p: 1 }, { p: null }).map((c) => c[0]), ["became_nullable"]);
 });
+
+// Regression tests for heterogeneous arrays, nested arrays and accepted changes
+const engine = require("./index");
+// Compare the form that is saved as JSON, so "optional: undefined" does not matter
+const infer = (data) => JSON.parse(JSON.stringify(engine.inferSchema(data)));
+
+test("the sample response infers the expected schema", () => {
+  const schema = infer([
+    { id: "ord_1001", userId: 1, status: "paid", total: 1999, items: [{ productId: "prod_2", quantity: 1 }] },
+    { id: "ord_1002", userId: 2, sku: "pending", total: "998", items: [{ productId: "prod_1", quantity: 2 }] },
+  ]);
+  assert.deepStrictEqual(schema.items.properties, {
+    id: { type: "string" },
+    userId: { type: "number" },
+    status: { type: "string", optional: true },
+    sku: { type: "string", optional: true },
+    total: { type: "number|string" },
+    items: {
+      type: "array",
+      items: { type: "object", properties: { productId: { type: "string" }, quantity: { type: "number" } } },
+    },
+  });
+});
+
+test("infers fields from every array item, not only the first", () => {
+  const top = infer([{ a: 1 }, { a: 2 }, { a: 3, b: "x" }]);
+  assert.deepStrictEqual(top.items.properties.b, { type: "string", optional: true });
+});
+
+test("merges nested arrays with different item types", () => {
+  const tags = infer([{ tags: ["a"] }, { tags: [1] }]).items.properties.tags;
+  assert.deepStrictEqual(tags, { type: "array", items: { type: "number|string" } });
+  const matrix = infer([[1, 2], ["a"]]);
+  assert.deepStrictEqual(matrix.items, { type: "array", items: { type: "number|string" } });
+  assert.deepStrictEqual(infer([{ tags: [] }, { tags: ["x"] }]).items.properties.tags, {
+    type: "array",
+    items: { type: "string" },
+  });
+});
+
+test("fields inside nested array items are optional when missing from some items", () => {
+  const deep = infer([{ t: [{ x: 1 }] }, { t: [{ x: 2 }] }, { t: [{ y: 1 }] }]).items.properties.t.items
+    .properties;
+  assert.deepStrictEqual(deep, { x: { type: "number", optional: true }, y: { type: "number", optional: true } });
+  const object = infer([{ o: { a: 1 } }, {}, { o: { a: 2 } }]).items.properties.o;
+  assert.deepStrictEqual(object, { type: "object", optional: true, properties: { a: { type: "number" } } });
+});
+
+test("a field missing from some items does not raise an alert", () => {
+  const approved = infer([{ id: 1, sku: "a" }, { id: 2 }]);
+  assert.deepStrictEqual(engine.diffSchemas(approved, infer([{ id: 3 }])), []);
+  assert.deepStrictEqual(
+    engine.diffSchemas(approved, infer([{ id: 3, sku: "z" }, { id: 4, sku: "y" }])),
+    [],
+  );
+});
+
+test("a field removed from every item is still breaking", () => {
+  const approved = infer([{ id: 1, name: "a" }]);
+  const found = engine.diffSchemas(approved, infer([{ id: 2 }])).map((c) => [c.kind, c.severity, c.path]);
+  assert.deepStrictEqual(found, [["field_removed", "breaking", "$[].name"]]);
+});
+
+test("a field added by an accepted change is not required afterwards", () => {
+  const approved = engine.approveSchema(
+    infer([{ id: 1 }]),
+    infer([{ id: "a", extra: true }]),
+  );
+  assert.deepStrictEqual(engine.diffSchemas(approved, infer([{ id: "b" }])), []);
+});
+
+test("reports fields that became required or optional, without raising an alert for becoming required", () => {
+  const approved = infer([{ id: 1, sku: "a" }, { id: 2 }]);
+  const allHaveSku = infer([{ id: 3, sku: "b" }]);
+  assert.deepStrictEqual(engine.requirementChanges(approved, allHaveSku), [
+    { path: "$[].sku", change: "became_required" },
+  ]);
+  assert.deepStrictEqual(engine.diffSchemas(approved, allHaveSku), []);
+
+  const strict = infer([{ id: 1, name: "a" }]);
+  const someMissing = infer([{ id: 2, name: "b" }, { id: 3 }]);
+  assert.deepStrictEqual(engine.requirementChanges(strict, someMissing), [
+    { path: "$[].name", change: "became_optional" },
+  ]);
+});
