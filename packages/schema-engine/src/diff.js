@@ -6,14 +6,21 @@ function diffSchemas(approved, observed, path = "$", changes = []) {
   if (!observed?.type) return changes;
 
   const allowed = typesOf(approved);
-  const added = typesOf(observed).filter((t) => !allowed.includes(t));
+  const seen = typesOf(observed);
 
-  if (added.includes("null")) {
+  if (seen.includes("null") && !allowed.includes("null")) {
     changes.push({ kind: "became_nullable", severity: "warning", path });
   }
-  if (added.some((t) => t !== "null")) {
+
+  // Null is handled above. The other types must match exactly, so an approved
+  // "number|string" cannot hide a change to only "string"
+  const before = allowed.filter((t) => t !== "null");
+  const after = seen.filter((t) => t !== "null");
+  const same = before.length === after.length && after.every((t) => before.includes(t));
+
+  if (after.length && !same) {
     // If only null was ever approved, the real type was unknown
-    const severity = allowed.every((t) => t === "null") ? "warning" : "breaking";
+    const severity = before.length ? "breaking" : "warning";
     changes.push({ kind: "type_changed", severity, path, before: approved.type, after: observed.type });
   }
 

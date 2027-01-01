@@ -86,3 +86,26 @@ test("an unused version left by an older crash is never activated", async () => 
   assert.deepStrictEqual(await acceptAlert(alert._id, alert.projectId), { version: 3 });
   assert.deepStrictEqual(JSON.parse((await active(alert.endpointId)).schemaJson), shape("string"));
 });
+
+test("accept a type change, revert it, and group repeated alerts", async () => {
+  const { input, alert } = await setup(); // number approved, string seen once
+  const send = (type) => recordSchema({ ...input, schema: shape(type) });
+  const alerts = () => DriftEvent.find({ projectId: input.projectId }).sort({ createdAt: 1 });
+
+  await send("string");
+  assert.strictEqual((await alerts()).length, 1);
+  assert.strictEqual((await alerts())[0].count, 2);
+
+  await acceptAlert(alert._id, input.projectId);
+  assert.strictEqual((await send("string")).result, "matches baseline");
+
+  await send("number");
+  await send("number");
+  const [, reverted] = await alerts();
+  const [change] = reverted.changes;
+  assert.deepStrictEqual(
+    [change.kind, change.severity, change.path, change.before, change.after, reverted.status, reverted.count],
+    ["type_changed", "breaking", "$.id", "string", "number", "open", 2]
+  );
+  assert.strictEqual(await SchemaVersion.countDocuments({ endpointId: alert.endpointId }), 2);
+});

@@ -91,3 +91,21 @@ test("accepting a new type drops the old object and array details", () => {
   assert.deepStrictEqual(approve(old, { type: "string" }), { type: "string" });
   assert.deepStrictEqual(approve({ type: "array", items: { type: "number" } }, { type: "number" }), { type: "number" });
 });
+
+test("type changes are detected exactly", () => {
+  const { inferSchema, diffSchemas } = require("./index");
+  const found = (a, b) =>
+    diffSchemas(inferSchema(a), inferSchema(b)).map((c) => [c.kind, c.severity, c.path, c.before, c.after]);
+  const changed = (path, before, after) => [["type_changed", "breaking", path, before, after]];
+
+  assert.deepStrictEqual(found({ p: 1 }, { p: "1" }), changed("$.p", "number", "string"));
+  assert.deepStrictEqual(found({ p: "1" }, { p: 1 }), changed("$.p", "string", "number"));
+  assert.deepStrictEqual(found({ p: 1 }, { p: true }), changed("$.p", "number", "boolean"));
+  assert.deepStrictEqual(found({ a: { b: 1 } }, { a: { b: "1" } }), changed("$.a.b", "number", "string"));
+  assert.deepStrictEqual(found({ a: [{ id: 1 }] }, { a: [{ id: "1" }] }), changed("$.a[].id", "number", "string"));
+  // A union must not hide the loss of one of its types
+  assert.deepStrictEqual(found([1, "a"], ["a"]), changed("$[]", "number|string", "string"));
+  // Null keeps working as before
+  assert.deepStrictEqual(found([1, null], [2]), []);
+  assert.deepStrictEqual(found({ p: 1 }, { p: null }).map((c) => c[0]), ["became_nullable"]);
+});
