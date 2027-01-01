@@ -84,3 +84,10 @@ test("after accepting, the accepted response no longer differs", () => {
     assert.deepStrictEqual(diffSchemas(approveSchema(approved, observed), observed), []);
   }
 });
+
+test("accepting a new type drops the old object and array details", () => {
+  const { approveSchema: approve } = require("./index");
+  const old = { type: "object", properties: { a: { type: "string" } } };
+  assert.deepStrictEqual(approve(old, { type: "string" }), { type: "string" });
+  assert.deepStrictEqual(approve({ type: "array", items: { type: "number" } }, { type: "number" }), { type: "number" });
+});

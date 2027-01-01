@@ -1,7 +1,7 @@
 const { test, before, after } = require("node:test");
 const assert = require("node:assert");
 const mongoose = require("mongoose");
-const { MongoMemoryServer } = require("mongodb-memory-server");
+const { MongoMemoryReplSet } = require("mongodb-memory-server");
 
 // Uses a temporary database, never your real one
 process.env.JWT_SECRET = "test-secret";
@@ -22,7 +22,7 @@ let server;
 let base;
 
 before(async () => {
-  mongo = await MongoMemoryServer.create();
+  mongo = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
   await mongoose.connect(mongo.getUri());
   await Promise.all([Endpoint, Usage, User, DriftEvent, SchemaVersion, EndpointBaseline, Release, ReceivedEvent].map((model) => model.init())); // build unique indexes
   server = app.listen(0);
@@ -374,7 +374,8 @@ test("an accept that stopped midway can be retried", async () => {
     source: "accepted",
   });
 
-  assert.strictEqual((await t.review(alert._id, "accept")).status, 409);
+  // The leftover version is skipped, so accepting works on the first try
+  assert.strictEqual((await t.review(alert._id, "accept")).data.version, 3);
   assert.strictEqual(await t.send("string"), "matches baseline");
 });
 

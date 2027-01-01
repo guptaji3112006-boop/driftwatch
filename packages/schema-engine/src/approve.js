@@ -14,6 +14,7 @@ function approveSchema(approved, observed) {
   const node = { type: [...new Set(types)].sort().join("|") };
   if (approved.optional || observed.optional) node.optional = true;
 
+  const allows = (type) => node.type.split("|").includes(type);
   if (approved.properties && observed.properties) {
     node.properties = {};
     const keys = new Set([...Object.keys(approved.properties), ...Object.keys(observed.properties)]);
@@ -26,11 +27,11 @@ function approveSchema(approved, observed) {
       if (!now) node.properties[key] = { ...old, optional: true };
       else node.properties[key] = old ? approveSchema(old, now) : now;
     }
-  } else if (approved.properties || observed.properties) {
+  } else if (allows("object") && (approved.properties || observed.properties)) {
     node.properties = observed.properties || approved.properties;
   }
 
-  if (approved.items || observed.items) {
+  if (allows("array") && (approved.items || observed.items)) {
     node.items = approveSchema(approved.items || {}, observed.items || {});
   }
 
