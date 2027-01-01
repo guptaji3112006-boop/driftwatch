@@ -63,8 +63,8 @@ export function Security() {
         ['API keys', 'Stored as SHA-256 hashes. A separate release key is needed to declare changes.'],
         ['Access', 'Projects and their data are private to the account that owns them.'],
         ['Abuse limits', 'Sign-ups, failed logins, invalid keys and event traffic are rate limited.'],
-        ['Known limits', 'Data used as a field name can still be sent. Field names that look like emails or IDs are replaced with *. Resetting a password does not end sessions that are already open; they expire within one day.'],
-      ]} />
+        ['Password reset', 'Resetting your password also ends older logins.'],
+        ['Known limits', 'Data used as a field name can still be sent. Field names that look like emails or IDs are replaced with *.'],      ]} />
     </>
   )
 }
