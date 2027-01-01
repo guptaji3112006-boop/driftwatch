@@ -1,4 +1,6 @@
 import AlertReview from "./AlertReview.jsx";
+import SchemaDiff from "./SchemaDiff.jsx";
+import { arrayLocation, parentPath } from "./lib/schemaDiff.js";
 
 const badge = {
   breaking: "bg-red-100 text-red-800",
@@ -15,6 +17,15 @@ function describe(c) {
   if (c.kind === "became_nullable") return "became nullable";
   if (c.kind === "items_added") return "list items seen for the first time";
   return c.kind;
+}
+
+// Where the change sits, e.g. "inside $[] · in array $"
+function locationText(c) {
+  const parent = parentPath(c.path);
+  const array = arrayLocation(c.path);
+  return [parent ? `inside ${parent}` : "at the top level", array ? `in array ${array}` : null]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 function timeAgo(date) {
@@ -61,10 +72,14 @@ function AlertCard({ event, projectId, environment }) {
                     <code className="text-sm sm:w-36">{c.path}</code>
                     <span className="text-sm text-slate-600">
                       {describe(c)}
+                      <span className="block text-xs text-slate-500">
+                        {locationText(c)}
+                      </span>
                     </span>
                   </li>
                 ))}
               </ul>
+              <SchemaDiff alert={event} projectId={projectId} environment={environment} />
               <AlertReview alert={event} projectId={projectId} environment={environment} />
             </article>
   );

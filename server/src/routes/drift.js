@@ -63,6 +63,29 @@ router.post("/drift-events/:id/:action", owner, async (req, res) => {
   res.json({ version: outcome.version });
 });
 
+// Both schemas for one alert, for the side-by-side comparison
+router.get("/drift-events/:id/detail", owner, async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(404).json({ message: "Not found" });
+  }
+
+  const alert = await DriftEvent.findOne({
+    _id: req.params.id,
+    projectId: req.projectId,
+    environment: req.environment,
+    fingerprint: { $exists: true },
+  });
+  if (!alert) return res.status(404).json({ message: "Not found" });
+
+  const approved = alert.baseVersionId && (await SchemaVersion.findById(alert.baseVersionId));
+  res.json({
+    status: alert.status,
+    changes: alert.changes,
+    approvedSchema: approved ? JSON.parse(approved.schemaJson) : null,
+    observedSchema: alert.observedSchemaJson ? JSON.parse(alert.observedSchemaJson) : null,
+  });
+});
+
 router.get("/versions", owner, async (req, res) => {
   const { method, path } = req.query;
   if (typeof method !== "string" || typeof path !== "string") {

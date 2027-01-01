@@ -406,3 +406,20 @@ test("a failed event can be retried with the same ID", async (t) => {
 
   assert.strictEqual((await call("/ingest/hits", { key: user.key, body })).status, 204);
 });
+
+test("the detail route returns both schemas and hides other users' alerts", async () => {
+  const t = await setup("detail@test.com", "/detail");
+  await t.send("number");
+  await t.send("string");
+  const [alert] = await t.alerts();
+  const url = `/drift-events/${alert._id}/detail?projectId=${t.projectId}`;
+
+  const res = await call(url, { token: t.token });
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(res.data.approvedSchema.properties.price.type, "number");
+  assert.strictEqual(res.data.observedSchema.properties.price.type, "string");
+  assert.strictEqual(res.data.changes[0].kind, "type_changed");
+
+  const other = await newUser("detailother@test.com");
+  assert.strictEqual((await call(url, { token: other.token })).status, 404);
+});
