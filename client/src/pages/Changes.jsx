@@ -36,6 +36,7 @@ function Changes({ events, loaded, projectId, environment }) {
       {shown.map((event) => (
         <AlertCard key={event._id} event={event} projectId={projectId} environment={environment} />
       ))}
+      {projectId && !loaded && <p role="status" className="text-sm text-slate-500">Loading alerts…</p>}
       {loaded && shown.length === 0 && (
         <div className={card}>{events.length === 0 ? 'No drift detected yet.' : 'No changes match your filters.'}</div>
       )}

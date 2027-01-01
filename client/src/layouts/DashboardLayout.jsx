@@ -91,7 +91,7 @@ function DashboardLayout({
         <main className="mx-auto flex max-w-5xl flex-col gap-6 p-6">
           {error && (
             <p className="rounded-lg bg-red-100 p-3 text-sm text-red-800">
-              {error}
+              {error}. Retrying automatically.
             </p>
           )}
           {!projectId && pathname !== "/setup" && (

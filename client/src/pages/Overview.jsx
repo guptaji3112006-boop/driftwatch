@@ -3,6 +3,7 @@ import AlertCard from '../AlertCard.jsx'
 import { card } from '../ui.js'
 
 function Overview({ events, loaded, projectId, environment }) {
+  const loading = projectId && !loaded
   const open = events.filter((e) => e.status === 'open')
   const stats = [
     ['Open alerts', open.length, 'text-slate-900'],
@@ -20,7 +21,7 @@ function Overview({ events, loaded, projectId, environment }) {
         {stats.map(([label, value, color]) => (
           <article key={label} className={card}>
             <h2 className="text-sm text-slate-600">{label}</h2>
-            <p className={`text-3xl tabular-nums ${color}`}>{value}</p>
+            <p className={`text-3xl tabular-nums ${color}`}>{loaded ? value : '–'}</p>
           </article>
         ))}
       </section>
@@ -31,6 +32,7 @@ function Overview({ events, loaded, projectId, environment }) {
       {events.slice(0, 3).map((event) => (
         <AlertCard key={event._id} event={event} projectId={projectId} environment={environment} />
       ))}
+      {loading && <p role="status" className="text-sm text-slate-500">Loading alerts…</p>}
       {loaded && events.length === 0 && <div className={card}>No drift detected yet.</div>}
     </>
   )

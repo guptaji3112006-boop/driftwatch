@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 import { apiFetch } from "./api.js";
 
 function Endpoints({ projectId, environment }) {
-  const [rows, setRows] = useState([]);
+  // Remembers which project the data belongs to, so old rows are never shown
+  const [data, setData] = useState({ key: "", rows: null, failed: false });
+  const key = `${projectId}:${environment}`;
+  const current = data.key === key ? data : { rows: null, failed: false };
+  const rows = current.rows || [];
 
   useEffect(() => {
     if (!projectId) return;
@@ -10,17 +14,25 @@ function Endpoints({ projectId, environment }) {
     const load = () =>
       apiFetch(`/api/endpoints?projectId=${projectId}&environment=${environment}`)
         .then((res) => (res.ok ? res.json() : Promise.reject()))
-        .then(setRows)
-        .catch(() => {});
+        .then((list) => setData({ key, rows: list, failed: false }))
+        // Keep the last good rows and say that they may be old
+        .catch(() =>
+          setData((old) => ({ key, rows: old.key === key ? old.rows : null, failed: true })),
+        );
 
     load();
     const timer = setInterval(load, 3000);
     return () => clearInterval(timer);
-  }, [projectId, environment]);
+  }, [projectId, environment, key]);
 
   return (
     <section className="overflow-x-auto rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <h2 className="mb-3 font-semibold">Endpoints</h2>
+      {current.failed && (
+        <p role="alert" className="mb-3 rounded-lg bg-red-100 p-3 text-sm text-red-800">
+          Could not load endpoints. Retrying automatically.
+        </p>
+      )}
       <table className="w-full text-left text-sm">
         <thead className="text-slate-500">
           <tr>
@@ -49,7 +61,10 @@ function Endpoints({ projectId, environment }) {
           ))}
         </tbody>
       </table>
-      {rows.length === 0 && (
+      {projectId && !current.rows && !current.failed && (
+        <p role="status" className="pt-3 text-sm text-slate-500">Loading endpoints…</p>
+      )}
+      {current.rows?.length === 0 && (
         <p className="pt-3 text-sm text-slate-500">No calls recorded yet.</p>
       )}
     </section>
