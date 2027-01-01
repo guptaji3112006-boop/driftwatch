@@ -109,3 +109,28 @@ test("accept a type change, revert it, and group repeated alerts", async () => {
   );
   assert.strictEqual(await SchemaVersion.countDocuments({ endpointId: alert.endpointId }), 2);
 });
+
+test("an event interrupted by a crash is processed on retry", async () => {
+  const ReceivedEvent = require("../src/models/ReceivedEvent");
+  const ignoreRepeats = require("../src/middleware/ignoreRepeats");
+  await ReceivedEvent.init();
+  const projectId = new mongoose.Types.ObjectId();
+
+  // Runs the middleware once and says what happened
+  const deliver = () =>
+    new Promise((resolve, reject) => {
+      const res = {
+        statusCode: 200,
+        status(code) { this.statusCode = code; return this; },
+        json(body) { resolve(body.result || this.statusCode); return this; },
+        end() { return this; },
+      };
+      const run = ignoreRepeats({ projectId, body: { eventId: "e1" } }, res, () => resolve("processed"));
+      run.catch(reject);
+    });
+
+  assert.strictEqual(await deliver(), "processed"); // then the server "crashes"
+  assert.strictEqual(await deliver(), 503); // too soon to know, so the SDK retries
+  await ReceivedEvent.updateOne({ projectId }, { claimedAt: new Date(Date.now() - 60000) });
+  assert.strictEqual(await deliver(), "processed");
+});
