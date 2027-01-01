@@ -155,3 +155,24 @@ test("a declared change needs several matching responses, and a deploy signal if
   assert.deepStrictEqual(await verifyDeployment(gated.projectId, gated.environment, "v2.1"), { accepted: 1 });
   assert.strictEqual(await gated.send(), "matches baseline");
 });
+
+test("rate limit counts survive a restart and reset after the window", async () => {
+  const MongoStore = require("../src/middleware/mongoStore");
+  const RateLimit = require("../src/models/RateLimit");
+  await RateLimit.init();
+  const start = () => {
+    const store = new MongoStore("login");
+    store.init({ windowMs: 60000 });
+    return store;
+  };
+
+  const first = start();
+  await Promise.all([1, 2, 3].map(() => first.increment("1.2.3.4")));
+  const restarted = start(); // a new process has no memory of the old one
+  assert.strictEqual((await restarted.increment("1.2.3.4")).totalHits, 4);
+  await restarted.decrement("1.2.3.4");
+  assert.strictEqual((await restarted.increment("1.2.3.4")).totalHits, 4);
+
+  await RateLimit.updateMany({}, { expiresAt: new Date(Date.now() - 1000) });
+  assert.strictEqual((await restarted.increment("1.2.3.4")).totalHits, 1);
+});

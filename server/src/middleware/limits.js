@@ -1,4 +1,5 @@
 const { rateLimit } = require("express-rate-limit");
+const MongoStore = require("./mongoStore");
 
 const settings = { standardHeaders: "draft-8", legacyHeaders: false };
 
@@ -6,6 +7,7 @@ const settings = { standardHeaders: "draft-8", legacyHeaders: false };
 const registerLimit = rateLimit({
   ...settings,
   windowMs: 60 * 60 * 1000,
+  store: new MongoStore("register"),
   limit: Number(process.env.REGISTER_LIMIT) || 5,
   message: { message: "Too many new accounts. Try again later" },
 });
@@ -15,6 +17,7 @@ const badKeyLimit = rateLimit({
   ...settings,
   windowMs: 60 * 1000,
   limit: 30,
+  store: new MongoStore("bad-key"),
   skipSuccessfulRequests: true,
   requestWasSuccessful: (req, res) => res.statusCode !== 401,
   message: { message: "Too many invalid API keys" },

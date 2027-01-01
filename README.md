@@ -133,7 +133,7 @@ Invoke-RestMethod -Method Post -Uri "$env:DRIFTWATCH_SERVER/api/releases/deploye
 
 - One API key per environment
 - Each project accepts 600 ingestion requests a minute (each monitored call sends up to 2); extra data is dropped
-- Rate limits are kept in memory, so they reset on restart
+- The event ingestion limit is kept in memory, so it resets on restart
 - No team roles
 - Release approval is declared by hand; there is no CI integration or rollback yet
 - During a rolling deployment, servers still running the old code can raise alerts

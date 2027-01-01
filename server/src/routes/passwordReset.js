@@ -3,6 +3,7 @@ const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 const { rateLimit } = require("express-rate-limit");
 const User = require("../models/User");
+const MongoStore = require("../middleware/mongoStore");
 const sendEmail = require("../services/sendEmail");
 
 const hash = (token) => crypto.createHash("sha256").update(token).digest("hex");
@@ -11,6 +12,7 @@ const hash = (token) => crypto.createHash("sha256").update(token).digest("hex");
 const forgotLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 5,
+  store: new MongoStore("forgot"),
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: { message: "Too many attempts. Try again in 15 minutes" },
