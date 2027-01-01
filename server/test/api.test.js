@@ -423,3 +423,25 @@ test("the detail route returns both schemas and hides other users' alerts", asyn
   const other = await newUser("detailother@test.com");
   assert.strictEqual((await call(url, { token: other.token })).status, 404);
 });
+
+test("overview totals count every open alert, not only the latest 50", async () => {
+  const user = await newUser("stats@test.com");
+  const send = (path, type) => call("/ingest/events", { key: user.key, body: event(path, type) });
+  for (let i = 0; i < 52; i++) {
+    await send(`/stats${i}`, "number");
+    await send(`/stats${i}`, "string");
+  }
+
+  const stats = () => call(`/drift-stats?projectId=${user.projectId}`, { token: user.token });
+  assert.deepStrictEqual((await stats()).data, { openAlerts: 52, openBreakingChanges: 52, endpointsWithAlerts: 52 });
+
+  const [first] = (await call(`/drift-events?projectId=${user.projectId}`, { token: user.token })).data;
+  await call(`/drift-events/${first._id}/reject?projectId=${user.projectId}`, { token: user.token, body: {} });
+  assert.deepStrictEqual((await stats()).data, { openAlerts: 51, openBreakingChanges: 51, endpointsWithAlerts: 51 });
+
+  const other = await newUser("stats-other@test.com");
+  assert.strictEqual(
+    (await call(`/drift-stats?projectId=${user.projectId}`, { token: other.token })).status,
+    404,
+  );
+});

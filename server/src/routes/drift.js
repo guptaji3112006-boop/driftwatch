@@ -48,6 +48,44 @@ router.get("/drift-events", owner, async (req, res) => {
   res.json(await DriftEvent.find(filter).select("-observedSchemaJson").sort({ lastSeenAt: -1 }).limit(50));
 });
 
+// Totals over every open alert in this project and environment, not only the 50 in the list
+router.get("/drift-stats", owner, async (req, res) => {
+  const [row] = await DriftEvent.aggregate([
+    {
+      $match: {
+        projectId: req.projectId,
+        environment: req.environment,
+        fingerprint: { $exists: true },
+        status: "open",
+      },
+    },
+    {
+      $group: {
+        _id: null,
+        openAlerts: { $sum: 1 },
+        openBreakingChanges: {
+          $sum: {
+            $size: {
+              $filter: {
+                input: { $ifNull: ["$changes", []] },
+                as: "c",
+                cond: { $eq: ["$$c.severity", "breaking"] },
+              },
+            },
+          },
+        },
+        endpoints: { $addToSet: { $concat: ["$method", " ", "$path"] } },
+      },
+    },
+  ]);
+
+  res.json({
+    openAlerts: row?.openAlerts || 0,
+    openBreakingChanges: row?.openBreakingChanges || 0,
+    endpointsWithAlerts: row?.endpoints.length || 0,
+  });
+});
+
 router.post("/drift-events/:id/:action", owner, async (req, res) => {
   const { id, action } = req.params;
   const review = { accept: acceptAlert, reject: rejectAlert }[action];
