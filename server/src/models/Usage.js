@@ -10,5 +10,6 @@ const usageSchema = new mongoose.Schema({
   lastSeen: Date,
 });
 usageSchema.index({ projectId: 1, environment: 1, method: 1, path: 1 }, { unique: true });
+usageSchema.index({ projectId: 1, environment: 1, lastSeen: 1 }); // the endpoint list
 
 module.exports = mongoose.model("Usage", usageSchema);

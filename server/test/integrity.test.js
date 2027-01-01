@@ -176,3 +176,13 @@ test("rate limit counts survive a restart and reset after the window", async () 
   await RateLimit.updateMany({}, { expiresAt: new Date(Date.now() - 1000) });
   assert.strictEqual((await restarted.increment("1.2.3.4")).totalHits, 1);
 });
+
+test("the endpoint list and reset link lookups use an index", async () => {
+  const User = require("../src/models/User");
+  await Promise.all([Usage.init(), User.init()]);
+  const plan = async (query) => JSON.stringify((await query.explain("queryPlanner")).queryPlanner.winningPlan);
+
+  const list = await plan(Usage.find({ projectId: new mongoose.Types.ObjectId(), environment: "production" }).sort({ lastSeen: 1 }));
+  assert.ok(list.includes("IXSCAN") && !list.includes('"SORT"'), list);
+  assert.ok(!(await plan(User.find({ resetHash: "x" }))).includes("COLLSCAN"));
+});

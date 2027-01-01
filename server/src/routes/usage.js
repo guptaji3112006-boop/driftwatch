@@ -29,7 +29,7 @@ router.post("/ingest/hits", badKeyLimit, requireApiKey, projectLimit, ignoreRepe
 
 router.get("/endpoints", requireAuth, requireOwnProject, async (req, res) => {
   const limit = (Number(process.env.UNUSED_AFTER_MINUTES) || 43200) * 60000;
-  const rows = await Usage.find({ projectId: req.projectId, environment: req.environment }).sort({ lastSeen: 1 }).lean();
+  const rows = await Usage.find({ projectId: req.projectId, environment: req.environment }).sort({ lastSeen: 1 }).limit(1000).lean(); // oldest first
 
   res.json(
     rows.map((row) => ({

@@ -2,6 +2,9 @@
   "name": "driftwatch",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "description": "Lightweight API schema drift detection and endpoint usage monitoring for developers",
   "workspaces": [
     "client",
