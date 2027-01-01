@@ -6,6 +6,7 @@ const userSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true },
     resetHash: String,
     resetExpires: Date,
+    sessionVersion: { type: Number, default: 0 }, // raised to end every old login
   },
   { timestamps: true }
 );

@@ -13,6 +13,7 @@ Real-time API drift and unused endpoint monitor for Express apps.
 - Register and login, with hashed passwords and JWT
 - Projects with their own API keys and private data
 - Limits failed logins, new accounts and incoming events
+- Password reset by email, which also ends older logins
 - Development, Staging and Production, each with its own API key, versions and alerts
 - Create or replace an API key from the dashboard
 - Declare planned changes per release, so they are accepted without clicking
@@ -51,6 +52,10 @@ MONGO_URI=your-mongodb-connection-string
 JWT_SECRET=choose-a-long-random-secret
 # optional, default is 43200 (30 days)
 UNUSED_AFTER_MINUTES=43200
+# password reset emails (Brevo)
+APP_URL=http://localhost:5173
+BREVO_API_KEY=your-brevo-api-key
+MAIL_FROM=your-verified-sender@example.com
 ```
 
 Start the server and dashboard, each in its own terminal:
@@ -121,7 +126,7 @@ Every change in a response must be declared exactly, or nothing is accepted and 
 - One API key per environment
 - Each project accepts 600 ingestion requests a minute (each monitored call sends up to 2); extra data is dropped
 - Rate limits are kept in memory, so they reset on restart
-- No password reset or team roles
+- No team roles
 - Release approval is declared by hand; there is no CI integration or rollback yet
 - During a rolling deployment, servers still running the old code can raise alerts
 - The first response becomes version 1, so start with your API in its correct shape
@@ -133,4 +138,4 @@ Every change in a response must be declared exactly, or nothing is accepted and 
 
 ## Planned
 
-Deployment verification and rollback for releases, password reset, and a standalone Node.js agent.
+Deployment verification and rollback for releases, and a standalone Node.js agent.

@@ -54,7 +54,7 @@ router.post("/reset-password", async (req, res) => {
     typeof token === "string" &&
     (await User.findOneAndUpdate(
       { resetHash: hash(token), resetExpires: { $gt: new Date() } },
-      { $set: { passwordHash }, $unset: { resetHash: 1, resetExpires: 1 } }
+      { $set: { passwordHash }, $unset: { resetHash: 1, resetExpires: 1 }, $inc: { sessionVersion: 1 } }
     ));
 
   if (!user) return res.status(400).json({ message: "This link is invalid or has expired" });

@@ -11,7 +11,7 @@ function readInput(body) {
 }
 
 const tokenFor = (user) =>
-  jwt.sign({ userId: String(user._id) }, process.env.JWT_SECRET, { expiresIn: "1d" });
+  jwt.sign({ userId: String(user._id), version: user.sessionVersion || 0 }, process.env.JWT_SECRET, { expiresIn: "1d" });
 
 router.post("/register", registerLimit, async (req, res) => {
   const input = readInput(req.body);

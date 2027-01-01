@@ -43,6 +43,26 @@ const post = (path, body) =>
     body: JSON.stringify(body),
   });
 
+test("a password reset ends older logins", async () => {
+  const email = "b@example.test";
+  const login = async (password) => (await (await post("/login", { email, password })).json()).token;
+  const projects = async (token) =>
+    (await realFetch(base.replace("/auth", "/projects"), { headers: { Authorization: `Bearer ${token}` } })).status;
+
+  await post("/register", { email, password: "oldpassword" });
+  const oldToken = await login("oldpassword");
+  assert.strictEqual(await projects(oldToken), 200);
+
+  emails.length = 0;
+  await post("/forgot-password", { email });
+  const token = emails[0].textContent.match(/#reset=([0-9a-f]+)/)[1];
+  await post("/reset-password", { token, password: "newpassword" });
+
+  assert.strictEqual(await projects(oldToken), 401);
+  assert.strictEqual(await projects(await login("newpassword")), 200);
+  emails.length = 0;
+});
+
 test("a reset link changes the password only once", async () => {
   const email = "a@example.test";
   await post("/register", { email, password: "oldpassword" });
