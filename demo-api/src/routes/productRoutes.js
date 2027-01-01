@@ -3,7 +3,7 @@ const express = require("express");
 const router = express.Router();
 
 const products = [
-  { id: 1, name: "Laptop", price: 499 },
+  { id:1 ,name: "Laptop", price: 499 },
   { id: 2, name: "Mobile", price: 789 },
   { id: 3, name: "Television", price: 999 },
 ];
