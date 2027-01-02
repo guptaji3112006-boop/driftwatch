@@ -1,3 +1,4 @@
+import ThemeToggle from "../ThemeToggle.jsx";
 import { useEffect, useState } from "react";
 import {
   BrowserRouter,
@@ -159,14 +160,14 @@ function Landing({ onLogin, onRegister }) {
       <ScrollTop />
       <div
         className="flex min-h-screen flex-col bg-slate-50 text-slate-900"
-        style={{ fontFamily: '"Instrument Sans", sans-serif' }}
+        style={{ fontFamily: '"Average Sans", sans-serif' }}
       >
         <header className="border-b border-slate-200 bg-white">
           <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
             <Link
               to="/"
               className="text-2xl"
-              style={{ fontFamily: "Alatsi, sans-serif" }}
+              style={{ fontFamily: "Rammetto One, sans-serif" }}
             >
               DriftWatch
             </Link>
@@ -187,13 +188,14 @@ function Landing({ onLogin, onRegister }) {
               ))}
             </nav>
             <div className="flex items-center gap-4 text-sm font-semibold">
+              <ThemeToggle />
               <button type="button" onClick={onLogin}>
                 Log in
               </button>
               <button
                 type="button"
                 onClick={onRegister}
-                className="rounded-lg bg-slate-900 px-4 py-2 text-white"
+                className="rounded-lg bg-indigo-600 px-4 py-2 text-white"
               >
                 Sign up
               </button>

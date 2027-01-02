@@ -445,3 +445,37 @@ test("overview totals count every open alert, not only the latest 50", async () 
     404,
   );
 });
+
+test("profile shows the account, and a password change ends other logins", async () => {
+  const user = await newUser("profile@test.com");
+  const me = await call("/auth/me", { token: user.token });
+  assert.strictEqual(me.data.email, "profile@test.com");
+  assert.strictEqual((await call("/auth/me")).status, 401);
+
+  const wrong = await call("/auth/change-password", {
+    token: user.token,
+    body: { currentPassword: "not-my-password", newPassword: "newpassword1" },
+  });
+  assert.strictEqual(wrong.status, 403);
+  assert.strictEqual((await call("/projects", { token: user.token })).status, 200); // still signed in
+
+  const changed = await call("/auth/change-password", {
+    token: user.token,
+    body: { currentPassword: "password123", newPassword: "newpassword1" },
+  });
+  assert.strictEqual(changed.status, 200);
+  assert.strictEqual((await call("/projects", { token: user.token })).status, 401);
+  assert.strictEqual((await call("/projects", { token: changed.data.token })).status, 200);
+  assert.strictEqual((await call("/auth/login", { body: { email: "profile@test.com", password: "newpassword1" } })).status, 200);
+});
+
+test("sign out everywhere ends older logins and gives this browser a new token", async () => {
+  const user = await newUser("everywhere@test.com");
+  const other = await call("/auth/login", { body: { email: "everywhere@test.com", password: "password123" } });
+
+  const res = await call("/auth/sign-out-everywhere", { token: user.token, body: {} });
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual((await call("/projects", { token: other.data.token })).status, 401);
+  assert.strictEqual((await call("/projects", { token: user.token })).status, 401);
+  assert.strictEqual((await call("/projects", { token: res.data.token })).status, 200);
+});

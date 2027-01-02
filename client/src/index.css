@@ -1,1 +1,101 @@
 @import "tailwindcss";
+
+/* Design tokens from the DriftWatch Console design system.
+   Light is the default. The "dark" class on <html> switches to the dark palette. */
+:root {
+  color-scheme: light;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --nav: #ffffff;
+  --fg: #0f172a;
+  --muted: #475569;
+  --muted-2: #64748b;
+  --border: #e2e8f0;
+  --primary: #236d00;
+  --primary-fg: #ffffff;
+  --link: #236d00;
+  --accent-soft: #ecfee1;
+  --code-bg: #0f172a;
+  --code-fg: #f1f5f9;
+  --red-bg: #ffdad6;
+  --red-fg: #ba1a1a;
+  --green-bg: #ddfcd0;
+  --green-fg: #144500;
+  --amber-bg: #fef3c7;
+  --amber-fg: #92400e;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #06080b;
+  --surface: #11141a;
+  --surface-2: #171b23;
+  --nav: #0b0e13;
+  --fg: #f8fafc;
+  --muted: #94a3b8;
+  --muted-2: #64748b;
+  --border: #232a36;
+  --primary: #a5fc7e;
+  --primary-fg: #0f3900;
+  --link: #a5fc7e;
+  --accent-soft: #19380b;
+  --code-bg: #070a0e;
+  --code-fg: #e2e8f0;
+  --red-bg: rgba(186, 26, 26, 0.25);
+  --red-fg: #ffb4ab;
+  --green-bg: rgba(35, 109, 0, 0.35);
+  --green-fg: #a5fc7e;
+  --amber-bg: rgba(180, 83, 9, 0.25);
+  --amber-fg: #fcd34d;
+}
+
+/* Typography: Rammetto One for headings, Average Sans for text, Source Code Pro for routes and paths */
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Average Sans", sans-serif;
+}
+.font-mono {
+  font-family: "Source Code Pro", ui-monospace, monospace;
+}
+
+/* The app's components use Tailwind colour names. These rules map them to the tokens above,
+   so one change here restyles light and dark mode everywhere. */
+.bg-white, .bg-slate-900 { background-color: var(--surface); }
+.bg-slate-900 { background-color: var(--bg); }
+.bg-slate-50 { background-color: var(--bg); }
+.bg-slate-100, .bg-slate-50.code { background-color: var(--surface-2); }
+.bg-slate-200 { background-color: var(--border); }
+.bg-slate-600 { background-color: var(--nav); }
+.bg-slate-950 { background-color: var(--code-bg); }
+.bg-indigo-50 { background-color: var(--accent-soft); }
+.bg-indigo-600, .bg-indigo-700, .bg-indigo-800 { background-color: var(--primary); }
+.bg-red-100, .bg-red-50 { background-color: var(--red-bg); }
+.bg-green-100, .bg-green-50 { background-color: var(--green-bg); }
+.bg-amber-100, .bg-amber-50 { background-color: var(--amber-bg); }
+
+.text-white { color: var(--fg); }
+.text-slate-900, .text-slate-800 { color: var(--fg); }
+.text-slate-700, .text-slate-600, .text-slate-300 { color: var(--muted); }
+.text-slate-500, .text-slate-400 { color: var(--muted-2); }
+.text-slate-100 { color: var(--code-fg); }
+.text-indigo-600, .text-indigo-700, .text-indigo-800 { color: var(--link); }
+.text-red-600, .text-red-700, .text-red-800, .text-red-900 { color: var(--red-fg); }
+.text-green-800, .text-green-900 { color: var(--green-fg); }
+.text-amber-800, .text-amber-900 { color: var(--amber-fg); }
+
+/* Text on a primary (filled) button stays readable in both themes */
+.text-white:is(.bg-indigo-600, .bg-indigo-700, .bg-indigo-800),
+.bg-indigo-600 .text-white,
+.bg-indigo-700 .text-white { color: var(--primary-fg); }
+
+.border-slate-200, .border-slate-300, .border-slate-400, .border-slate-700 { border-color: var(--border); }
+.divide-slate-200 > :not(:last-child) { border-color: var(--border); }
+
+.hover\:bg-slate-50:hover, .hover\:bg-slate-200:hover, .hover\:bg-slate-800:hover { background-color: var(--surface-2); }
+.hover\:bg-indigo-700:hover, .hover\:bg-indigo-500:hover { background-color: var(--primary); opacity: 0.9; }
+.hover\:text-indigo-700:hover { color: var(--link); }
+
+pre, code { color: inherit; }
+pre { background-color: var(--surface-2); }

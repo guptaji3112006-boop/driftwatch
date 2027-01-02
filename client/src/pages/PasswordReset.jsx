@@ -29,7 +29,7 @@ function PasswordReset({ token, onBack }) {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-900 p-4" style={{ fontFamily: '"Instrument Sans", sans-serif' }}>
+    <main className="flex min-h-screen items-center justify-center bg-slate-900 p-4" style={{ fontFamily: '"Average Sans", sans-serif' }}>
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-xl bg-white p-8 text-slate-900 shadow-xl">
         <button type="button" className="text-sm text-slate-500" onClick={onBack}>← Back to log in</button>
         <h1 className="text-2xl font-bold">{token ? 'Choose a new password' : 'Reset your password'}</h1>
