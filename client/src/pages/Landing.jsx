@@ -1,3 +1,4 @@
+import DocsPage from "./DocsPage.jsx";
 import { useEffect, useState } from "react";
 import {
   BrowserRouter,
@@ -10,7 +11,6 @@ import {
 import {
   Changelog,
   Code,
-  Docs,
   Product,
   Rows,
   Security,
@@ -204,7 +204,8 @@ function Landing({ onLogin, onRegister }) {
           <Routes>
             <Route path="/product" element={<Product />} />
             <Route path="/security" element={<Security />} />
-            <Route path="/docs" element={<Docs />} />
+            <Route path="/docs" element={<DocsPage />} />
+            <Route path="/docs/:slug" element={<DocsPage />} />
             <Route path="/changelog" element={<Changelog />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
