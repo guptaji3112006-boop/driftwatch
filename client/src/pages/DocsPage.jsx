@@ -2,7 +2,7 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-// The docs are read from the docs/ folder when the site is built, so the site always matches those files
+
 const files = import.meta.glob("../../../docs/*.md", { query: "?raw", import: "default", eager: true });
 
 const pages = Object.entries(files)
@@ -15,7 +15,7 @@ const pages = Object.entries(files)
   })
   .sort((a, b) => (a.slug === "index" ? -1 : b.slug === "index" ? 1 : a.slug.localeCompare(b.slug)));
 
-// Links such as "02-setup.md" inside the docs become links to the matching docs page
+
 function docLink(href) {
   const match = href.match(/^(?:\.\/)?((?:\d+-[\w-]+)|README)\.md(#.*)?$/);
   if (!match) return null;
