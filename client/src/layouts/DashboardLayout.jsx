@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import Projects from "../Projects.jsx";
-import ThemeToggle from "../ThemeToggle.jsx";
 import { control } from "../ui.js";
 
 const links = [
@@ -95,7 +94,6 @@ function DashboardLayout({ projectId, environment, onProject, onEnvironment, err
             <option value="production">Production</option>
           </select>
           <div className="ml-auto flex items-center gap-3">
-            <ThemeToggle />
             <span className={`rounded-full px-3 py-1 text-xs font-semibold ${error ? "bg-red-100 text-red-800" : "bg-green-100 text-green-800"}`}>
               ● {error ? "Offline" : "Live"}
             </span>

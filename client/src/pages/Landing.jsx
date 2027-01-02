@@ -1,4 +1,3 @@
-import ThemeToggle from "../ThemeToggle.jsx";
 import { useEffect, useState } from "react";
 import {
   BrowserRouter,
@@ -188,7 +187,6 @@ function Landing({ onLogin, onRegister }) {
               ))}
             </nav>
             <div className="flex items-center gap-4 text-sm font-semibold">
-              <ThemeToggle />
               <button type="button" onClick={onLogin}>
                 Log in
               </button>

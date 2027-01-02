@@ -1,4 +1,3 @@
-import ThemeToggle from "./ThemeToggle.jsx";
 import { useState } from 'react'
 import App from './App.jsx';
 import Landing from './pages/Landing.jsx'
@@ -68,9 +67,6 @@ function Root() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-900 p-4" style={{ fontFamily: '"Average Sans", sans-serif' }}>
-      <div className="fixed right-4 top-4">
-        <ThemeToggle />
-      </div>
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-xl bg-white p-8 text-slate-900 shadow-xl">
         <button type="button" className="text-sm text-slate-500" onClick={() => show(null)}>← Back</button>
         <h1 className="text-2xl font-bold">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>

@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
-/* Design tokens from the DriftWatch Console design system.
-   Light is the default. The "dark" class on <html> switches to the dark palette. */
+/* Light theme tokens from the DriftWatch Console design system. */
 :root {
   color-scheme: light;
   --bg: #f8fafc;
@@ -26,30 +25,6 @@
   --amber-fg: #92400e;
 }
 
-.dark {
-  color-scheme: dark;
-  --bg: #06080b;
-  --surface: #11141a;
-  --surface-2: #171b23;
-  --nav: #0b0e13;
-  --fg: #f8fafc;
-  --muted: #94a3b8;
-  --muted-2: #64748b;
-  --border: #232a36;
-  --primary: #a5fc7e;
-  --primary-fg: #0f3900;
-  --link: #a5fc7e;
-  --accent-soft: #19380b;
-  --code-bg: #070a0e;
-  --code-fg: #e2e8f0;
-  --red-bg: rgba(186, 26, 26, 0.25);
-  --red-fg: #ffb4ab;
-  --green-bg: rgba(35, 109, 0, 0.35);
-  --green-fg: #a5fc7e;
-  --amber-bg: rgba(180, 83, 9, 0.25);
-  --amber-fg: #fcd34d;
-}
-
 /* Typography: Rammetto One for headings, Average Sans for text, Source Code Pro for routes and paths */
 body {
   background: var(--bg);
@@ -61,7 +36,7 @@ body {
 }
 
 /* The app's components use Tailwind colour names. These rules map them to the tokens above,
-   so one change here restyles light and dark mode everywhere. */
+   so one change here restyles the whole app. */
 .bg-white, .bg-slate-900 { background-color: var(--surface); }
 .bg-slate-900 { background-color: var(--bg); }
 .bg-slate-50 { background-color: var(--bg); }
@@ -85,7 +60,7 @@ body {
 .text-green-800, .text-green-900 { color: var(--green-fg); }
 .text-amber-800, .text-amber-900 { color: var(--amber-fg); }
 
-/* Text on a primary (filled) button stays readable in both themes */
+/* Text on a primary (filled) button stays readable */
 .text-white:is(.bg-indigo-600, .bg-indigo-700, .bg-indigo-800),
 .bg-indigo-600 .text-white,
 .bg-indigo-700 .text-white { color: var(--primary-fg); }
