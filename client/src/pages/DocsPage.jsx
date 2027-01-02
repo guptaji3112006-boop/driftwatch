@@ -17,7 +17,7 @@ const pages = Object.entries(files)
 
 // Links such as "02-setup.md" inside the docs become links to the matching docs page
 function docLink(href) {
-  const match = href.match(/^(?:\.\/)?((?:\d\d-[\w-]+)|README)\.md(#.*)?$/);
+  const match = href.match(/^(?:\.\/)?((?:\d+-[\w-]+)|README)\.md(#.*)?$/);
   if (!match) return null;
   const slug = match[1] === "README" ? "index" : match[1];
   return { to: slug === "index" ? "/docs" : `/docs/${slug}`, hash: match[2] || "" };

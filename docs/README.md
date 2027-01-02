@@ -1,32 +1,33 @@
 # DriftWatch documentation
 
-DriftWatch tells you when the shape of your API's JSON responses changes, before your frontend breaks.
+DriftWatch watches the shape of your API's JSON responses. When a response changes in a way that could break your frontend or other apps, DriftWatch shows you an alert, so you can decide what to do before users notice.
 
-If you are new to programming, start with **1. Learn the basics**, then follow **2. Set up** and **3. First demo** in order. Each step says what you should see, so you know you are on track.
+It works in three steps:
 
-| Read this | When |
+1. Install a small package in your Express API.
+2. Your API sends only the **shape** of its responses to DriftWatch, never the values.
+3. You review alerts on the dashboard and accept the changes you meant to make.
+
+## Start here
+
+| Guide | Read it when |
 |---|---|
-| [1. Learn the basics](01-learn-the-basics.md) | You don't know Node, Express, React, MongoDB or the terminal yet |
-| [2. Set up on your computer](02-setup.md) | You want DriftWatch running locally |
-| [3. First demo](03-first-demo.md) | You want to see a real alert in 10 minutes |
-| [4. Add DriftWatch to your own app](04-add-to-your-app.md) | You have an Express API and want to monitor it |
-| [5. Dashboard guide](05-dashboard-guide.md) | You want to know what every page and button does |
-| [6. Planned changes (releases)](06-releases.md) | You plan a breaking change and want it accepted automatically |
-| [7. API reference](07-api-reference.md) | You are building an integration |
-| [8. Deploy online](08-deploy.md) | You want a live website |
-| [9. Troubleshooting](09-troubleshooting.md) | Something is broken |
-| [10. Glossary](10-glossary.md) | A word confuses you |
+| [Get started](1-get-started.md) | You are new: sign up, connect your app and see your first alert in about 10 minutes |
+| [Connect your app](2-connect-your-app.md) | You want every option of the package, and what is and isn't sent |
+| [Dashboard guide](3-dashboard.md) | You want to know what each page and button does |
+| [Planned changes (releases)](4-releases.md) | You are about to make a breaking change on purpose |
+| [API reference](5-api-reference.md) | You are building your own integration |
+| [Troubleshooting](6-troubleshooting.md) | Something is not working |
+| [Glossary](7-glossary.md) | A word on the dashboard confuses you |
 
 ## What you need
 
-- A computer with Windows, macOS or Linux
-- **Node.js 22** (the project says `"node": "22.x"`)
-- A free **MongoDB Atlas** account (the database)
-- A code editor, such as **VS Code**
-- A **Git** account, if you want to download the code from GitHub
+- An Express API (version 5) that returns JSON
+- Node.js 22 or newer on the machine that runs your API
+- A DriftWatch account
 
-## Three rules that save hours
+## Good to know
 
-1. **Type file names exactly.** `Usage.js` and `usage.js` are different files on a server, even if Windows treats them as the same.
-2. **Each terminal runs one thing.** You will use three terminals: the backend, the frontend and the demo API.
-3. **After changing a `.env` file, restart that terminal.** `.env` files are read only when a program starts.
+- **Free beta.** The service may be slow at times, and you should not rely on it as your only safety check.
+- **No values are stored.** Field names and types are stored. Your data values stay in your app.
+- **Your API is never slowed down.** The package sends data in the background.
