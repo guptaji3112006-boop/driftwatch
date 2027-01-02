@@ -74,3 +74,7 @@ body {
 
 pre, code { color: inherit; }
 pre { background-color: var(--surface-2); }
+
+/* Docs: inline code gets a light pill; code inside a block keeps the block's dark background */
+.docs-inline { background-color: var(--surface-2); border-radius: 0.25rem; padding: 0.125rem 0.25rem; font-family: "Source Code Pro", ui-monospace, monospace; font-size: 0.875rem; }
+.docs-prose pre code { background: none; padding: 0; color: inherit; font-size: inherit; }

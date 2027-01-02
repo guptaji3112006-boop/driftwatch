@@ -2,7 +2,7 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-
+// The docs are read from the docs/ folder when the site is built, so the site always matches those files
 const files = import.meta.glob("../../../docs/*.md", { query: "?raw", import: "default", eager: true });
 
 const pages = Object.entries(files)
@@ -15,7 +15,7 @@ const pages = Object.entries(files)
   })
   .sort((a, b) => (a.slug === "index" ? -1 : b.slug === "index" ? 1 : a.slug.localeCompare(b.slug)));
 
-
+// Links such as "02-setup.md" inside the docs become links to the matching docs page
 function docLink(href) {
   const match = href.match(/^(?:\.\/)?((?:\d+-[\w-]+)|README)\.md(#.*)?$/);
   if (!match) return null;
@@ -57,7 +57,7 @@ const components = {
     className ? (
       <code className={className}>{children}</code>
     ) : (
-      <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-sm">{children}</code>
+      <code className="docs-inline">{children}</code>
     ),
   table: ({ children }) => (
     <div className="my-4 overflow-x-auto">
@@ -87,7 +87,7 @@ function DocsPage() {
           </Link>
         ))}
       </nav>
-      <article className="min-w-0 max-w-3xl leading-7">
+      <article className="docs-prose min-w-0 max-w-3xl leading-7">
         <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
           {page.text}
         </ReactMarkdown>
